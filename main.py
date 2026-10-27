@@ -10,6 +10,7 @@ import networkx as nx
 import json
 import os
 import tempfile
+import argparse
 
 from gsc.explore_lc_orbit import (
     explore_lc_orbit,
@@ -25,48 +26,17 @@ from gsc.explore_lc_orbit import (
 # get a passing grade-  oops I mean a speedup and meaningful results
 
 
-
-
-
-
-# ============================================================
-# SETTINGS
-# ============================================================
-
-# serial, parallel, or compare (run both and benchmark)
-MODE = "parallel"
-
-# Number of Entanglement classes to calculate, it is just going to rip from the list chronilogically
-# which means you cant choose which class to calculate 3132 will do every single one for n=10
-NUM_CLASSES = 3132
-
-# Number of parallel worker processes
-NUM_WORKERS = int(os.environ.get("SLURM_CPUS_PER_TASK", os.cpu_count()))
-#NUM_WORKERS = 1
-
-# Either start from stratch, or set this to false, to pick up where the code last left off
-# in the case that you stopped running the code, or, in my case, memory crashed teh program
-RECALCULATE = False
-
-
-PROJECT_DIR = Path(__file__).resolve().parent
-# Which file has the entanglement classes we are calculating
-DATA_FILE = PROJECT_DIR / "entanglement10.txt"
-#Put here
-RESULTS_DIR = PROJECT_DIR / "results"
-
-
 # ============================================================
 # READ INPUT GRAPHS FROM DATABASE
 # ============================================================
 
 
 # Takes the data from txt file and turns it into an object for gsc to eat
-def load_graphs():
+def load_graphs(data_file, num_classes):
 
     graphs = []
 
-    with open(DATA_FILE, "r", encoding="utf-8") as file:
+    with open(data_file, "r", encoding="utf-8") as file:
 
         for line in file:
 
@@ -100,7 +70,7 @@ def load_graphs():
 
             graphs.append((class_id, graph, expected_size))
 
-            if len(graphs) == NUM_CLASSES:
+            if len(graphs) == num_classes:
                 break
 
     return graphs
@@ -114,13 +84,12 @@ def load_graphs():
 
 def calculate_orbit(task):
 
-
-    class_id, graph, expected_size, output_dir = task
+    class_id, graph, expected_size, output_dir, recalculate = task
 
     output_file = output_dir / f"orbit_{class_id}.json"
 
     # Skip the orbit if we already calculated it, turn this off by setting RECALCULATE
-    if not RECALCULATE and is_orbit_complete(output_file, expected_size):
+    if not recalculate and is_orbit_complete(output_file, expected_size):
         return class_id, "Skipped (verified)"
 
     # Use GSC to calculate orbit
@@ -196,6 +165,12 @@ def calculate_orbit(task):
         # Atomically replace the old file with the valid one
         os.replace(temp_file, output_file)
 
+    # Nuke heavy objects before returning
+    # Forces garbage collection to free memory - important in parallel execution
+    del orbit
+    import gc
+    gc.collect()
+
     return class_id, "Completed"
 
 
@@ -204,19 +179,11 @@ def calculate_orbit(task):
 # ============================================================
 
 def run_serial(tasks):
-
     results = []
-
     for task in tasks:
-
         result = calculate_orbit(task)
         results.append(result)
-
-        print(
-            f"Completed class {result[0]}",
-            flush=True
-        )
-
+        print(f"Completed class {result[0]}", flush=True)
     return results
 
 
@@ -224,81 +191,83 @@ def run_serial(tasks):
 # PARALLEL EXECUTION
 # ============================================================
 
-def run_parallel(tasks):
+def run_parallel(tasks, num_workers):
+    print(f"Starting parallel pool with {num_workers} workers...")
 
-    results = []
-
-    # Create NUM_WORKERS independent Python processes
-    with ProcessPoolExecutor(
-        max_workers=NUM_WORKERS,
-        
-    ) as executor:
-
-        # Map orbit calculations before submitting - chunk them first to avoid bloating head process
-        # Basically, batches tasks together - reduces inter-process communication (IPC) overhead
-        futures = [
-            executor.map(calculate_orbit, tasks, chunksize=10)
-            #executor.submit(calculate_orbit, task)
-            for task in tasks
-        ]
-
-        # Collect results as calculations finish
-        for future in as_completed(futures):
-
-            result = future.result()
-            results.append(result)
-
-            print(
-                f"Completed class {result[0]}",
-                flush=True
-            )
-
+    # Map orbit calculations before submitting - chunk them first to avoid bloating head process
+    # Basically, batches tasks together - reduces inter-process communication (IPC) overhead
+    # executor.map handles the iteration and chunking directly
+    with ProcessPoolExecutor(max_workers=num_workers) as executor:
+        results = list(executor.map(calculate_orbit, tasks, chunksize=10))
+            
     return results
+
+# def run_parallel(tasks):
+
+#     results = []
+
+#     # Create NUM_WORKERS independent Python processes
+#     with ProcessPoolExecutor(
+#         max_workers=NUM_WORKERS,
+        
+#     ) as executor:
+
+#         futures = [
+#             executor.map(calculate_orbit, tasks, chunksize=10)
+#             #executor.submit(calculate_orbit, task)
+#             for task in tasks
+#         ]
+
+#         # Collect results as calculations finish
+#         for future in as_completed(futures):
+
+#             result = future.result()
+#             results.append(result)
+
+#             print(
+#                 f"Completed class {result[0]}",
+#                 flush=True
+#             )
+
+#     return results
 
 
 # ============================================================
 # RUN ONE BENCHMARK
 # ============================================================
-
-
-#This literally just runs the benchmark, I honestly would have just
-# Done this in main() but AI suggested doing it this way I guess
-def benchmark(mode, graphs):
+def benchmark(mode, graphs, args):
 
     print(f"\nRunning {mode.upper()} mode")
 
     # Give each mode its own output directory
-    output_dir = RESULTS_DIR / mode
+    output_dir = args.results_dir / mode
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    tasks = [
-        (class_id, graph, expected_size, output_dir)
+    # Converted [] to () to make it a generator expression - more memory efficient for large datasets
+    tasks = (
+        (class_id, graph, expected_size, output_dir, args.recalculate)
         for class_id, graph, expected_size in graphs
-    ]
+    )
 
     # Start the timer before running calculations
     start = perf_counter()
 
     if mode == "serial":
         results = run_serial(tasks)
-
     elif mode == "parallel":
-        results = run_parallel(tasks)
-
+        results = run_parallel(tasks, args.workers)
     else:
         raise ValueError(f"Unknown mode: {mode}")
 
     # Stop after all calculations and exports finish
     elapsed = perf_counter() - start
 
-    print(
-        f"{mode.upper()} time: {elapsed:.6f} seconds"
-    )
+    print(f"{mode.upper()} time: {elapsed:.6f} seconds")
 
     return elapsed, results
 
 
-#This just checks to see if the file already exists so
+# This just checks to see if the file already exists so
 # we know if we can skip it, if we chose NOT to recalculate
 def is_orbit_complete(output_file, expected_size):
 
@@ -331,65 +300,52 @@ def is_orbit_complete(output_file, expected_size):
 
 def main():
 
+    # ============================================================
+    # SETTINGS
+    # ============================================================
+    parser = argparse.ArgumentParser(description="Parallel Orbit Calculator for GSC")
+    parser.add_argument("--mode", choices=["serial", "parallel", "compare"], default="parallel", help="Execution mode: serial, parallel, or compare")
+    parser.add_argument("--num-classes", type=int, default=3132, help="Number of entanglement classes to calculate")
+    parser.add_argument("--workers", type=int, default=int(os.environ.get("SLURM_CPUS_PER_TASK", os.cpu_count())), help="Number of parallel worker processes")
+    parser.add_argument("--recalculate", action="store_true", help="Force recalculation of existing orbits")
+    
+    project_dir = Path(__file__).resolve().parent
+    parser.add_argument("--data-file", type=Path, default=project_dir / "entanglement10.txt", help="Path to the input data file")
+    parser.add_argument("--results-dir", type=Path, default=project_dir / "results", help="Directory to store results")
+    args = parser.parse_args()
+
     # Time the entire execution of main()
     program_start = perf_counter()
 
     # Load identical input graphs for both approaches
-    graphs = load_graphs()
-
+    graphs = load_graphs(args.data_file, args.num_classes)
     print(f"Loaded {len(graphs)} classes")
 
-    if MODE == "serial":
-
-        serial_time, _ = benchmark("serial", graphs)
-
-    elif MODE == "parallel":
-
-        parallel_time, _ = benchmark("parallel", graphs)
-
-    elif MODE == "compare":
-
-        # Run serial calculation first
-        serial_time, serial_results = benchmark(
-            "serial", graphs
-        )
-
-        # Run parallel calculation second
-        parallel_time, parallel_results = benchmark(
-            "parallel", graphs
-        )
-
-        # Verify both modes found the same orbit sizes
-        # and the same number of connections
-        assert sorted(serial_results) == sorted(parallel_results), (
-            "Serial and parallel results differ!"
-        )
-
-        # Calculate the parallel speedup
-        speedup = serial_time / parallel_time
-
+    if args.mode == "serial":
+        serial_time, _ = benchmark("serial", graphs, args)
+    elif args.mode == "parallel":
+        parallel_time, _ = benchmark("parallel", graphs, args)
+    elif args.mode == "compare":
+        serial_time, serial_results = benchmark("serial", graphs, args)
+        parallel_time, parallel_results = benchmark("parallel", graphs, args)
+        
+        assert sorted(serial_results) == sorted(parallel_results), "Serial and parallel results differ!"
         print("\n========== COMPARISON ==========")
         print(f"Serial:   {serial_time:.6f} seconds")
         print(f"Parallel: {parallel_time:.6f} seconds")
-        print(f"Speedup:  {speedup:.3f}x")
+        print(f"Speedup:  {(serial_time / parallel_time):.3f}x")
         print("================================")
 
-    else:
-        raise ValueError("MODE must be serial, parallel or compare")
-
-    # Measure total main() execution time
-    total_time = perf_counter() - program_start
-
-    print(
-        f"\nTotal main() execution time: "
-        f"{total_time:.6f} seconds"
-    )
+    print(f"\nTotal main() execution time: {perf_counter() - program_start:.6f} seconds")
 
 
 # ============================================================
 # PROGRAM ENTRY POINT
 # ============================================================
 
-#What the heck does this do????
+# What the heck does this do????
+# RP: This is a common Python idiom that checks if script is being ran directly (instead of being imported as a module). 
+# If it's ran directly, it calls main() to start program. This allows the script to be used both as standalone program
+# and as importable module without executing main logic upon import.
 if __name__ == "__main__":
     main()
