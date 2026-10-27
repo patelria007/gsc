@@ -2,19 +2,17 @@
 import numpy as np
 import networkx as nx
 import itertools as it
+from pprint import pprint
 from random import randint
 # Local modules
-from gsc.utils import (
-    flatten,
-    is_prime,
-)
+from gsc.utils import *
 
 
 def random_connected_graph(n):
     """ Generates a Erdos-Renyi G_{n,m} random graph """
     g = nx.Graph([(0, 1), (2, 3)])
     while not nx.is_connected(g):
-        edges = randint(n - 1, n * (n - 1) // 2)
+        edges = randint(n - 1, n * (n - 1) / 2)
         g = nx.dense_gnm_random_graph(n, edges)
     return g
 
@@ -115,3 +113,14 @@ def from_MDS_code(A, prime, power):
     graph.power = power
     graph.dimension = prime ** power
     return graph
+
+
+if __name__ == '__main__':
+    l = 5
+    boundary = False
+    g = square_lattice(l, l, boundary)
+    cg = make_crazy(g, 6)
+    cgs = to_GraphState(cg)
+    url = 'https://abv.peteshadbolt.co.uk/SMS_crazy_graphs'
+    cgs.url = url
+    cgs.push()

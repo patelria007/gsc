@@ -3,11 +3,13 @@ import os
 import sys
 import csv
 import json
+import pynauty as pyn
 import networkx as nx
 import itertools as it
+from pprint import pprint
 from networkx.readwrite import json_graph
 # Local modules
-from gsc.utils import copy_graph
+from gsc.utils import *
 from gsc.get_nauty import find_rep_nodes, hash_graph
 
 
@@ -145,10 +147,10 @@ def queued_orbit_search(init_graph, local_ops, save_edges, verbose):
         visited += 1
         # Gets next graph on queue and finds representative nodes
         graph_label = queue.pop()
-        graph = class_graph.nodes[graph_label]['nx_graph']
+        graph = class_graph.node[graph_label]['nx_graph']
         node_equivs = find_rep_nodes(graph)
         # Applies set of local ops to each representative node
-        for rep_node, equiv_nodes in node_equivs.items():
+        for rep_node, equiv_nodes in node_equivs.iteritems():
             for op_label, local_op in local_ops:
                 new_graph = local_op(graph, rep_node)
                 new_edges = list(new_graph.edges())
@@ -233,16 +235,16 @@ def explore_lc_orbit(init_graph, save_edges=True, verbose=True):
 
 def get_min_edge_reps(class_graph):
     """ Returns all minimum edge representations for a given LC orbit """
-    min_edges = min(len(graph['edges']) for graph in class_graph.nodes.values())
-    min_edge_reps = {key: graph for key, graph in class_graph.nodes.items()
+    min_edges = min(len(graph['edges']) for graph in class_graph.node.values())
+    min_edge_reps = {key: graph for key, graph in class_graph.node.iteritems()
                      if len(graph['edges']) == min_edges}
     return min_edge_reps
 
 
 def get_max_edge_reps(class_graph):
     """ Returns all minimum edge representations for a given LC orbit """
-    max_edges = max(len(graph['edges']) for graph in class_graph.nodes.values())
-    max_edge_reps = {key: graph for key, graph in class_graph.nodes.items()
+    max_edges = max(len(graph['edges']) for graph in class_graph.node.values())
+    max_edge_reps = {key: graph for key, graph in class_graph.node.iteritems()
                      if len(graph['edges']) == max_edges}
     return max_edge_reps
 
@@ -250,8 +252,8 @@ def get_max_edge_reps(class_graph):
 def export_class_graph(class_graph, filename, min_edge_reps=False):
     """ Exports class graph to JSON file """
     # Removes all networkx graphs and gets class graph data
-    for node, attrs in class_graph.nodes.items():
-        class_graph.nodes[node].pop('nx_graph')
+    for node, attrs in class_graph.node.iteritems():
+        class_graph.node[node].pop('nx_graph')
     class_graph_data = {key: value for key, value
                         in json_graph.node_link_data(class_graph).items()
                         if key in ('nodes', 'links')}
@@ -272,7 +274,7 @@ def export_class_register(class_graph, filename, min_edge_reps=False):
     """ Exports list of all class members to file """
     # Creates class member register
     register = [[node, attrs['edges'], attrs['hash']]
-                for node, attrs in class_graph.nodes.items()]
+                for node, attrs in class_graph.node.iteritems()]
     reg_filename = filename + '.csv'
     # Exports register to file
     with open(reg_filename, 'w') as csvfile:
@@ -287,3 +289,189 @@ def export_class_register(class_graph, filename, min_edge_reps=False):
             writer = csv.writer(csvfile)
             writer.writerows(mer_register)
     return register
+
+
+if __name__ == '__main__':
+#     from psuedo_graphs import gen_psuedo_graph_edge_map, psuedo_to_real, \
+#         create_psuedo_graph
+#     prime = 2
+#     power = 2
+#     c_map = gen_psuedo_graph_edge_map(prime, power)
+#     pprint(c_map)
+#     c_edges = [(0, 1, 1)]
+#     psuedo_graph = create_psuedo_graph(c_edges, prime, power, c_map)
+#     print psuedo_graph.edges()
+#     real_graph = psuedo_to_real(psuedo_graph)
+#     print real_graph.edges(data='weight')
+#     print real_graph.nodes()
+#     class_graph = explore_lc_orbit(real_graph, False)
+#     print class_graph.edges()
+#     filename = 'class_graphs/tests/ququart_2GHZ_test'
+#     register = export_class_register(class_graph, filename, min_edge_reps=True)
+#     pprint(register)
+#     class_graph_data = export_class_graph(
+#         class_graph, filename, min_edge_reps=True)
+#     pprint(class_graph_data)
+
+    from graph_builders import create_prime_graph
+    prime = 3
+    w_edges = [(0, 1, 1), (1, 2, 2)]
+    qutrit_g = create_prime_graph(w_edges, prime)
+    class_graph = explore_lc_orbit(qutrit_g)
+    filename = 'qutrit_ring_class_graph'
+    class_graph_data = \
+        export_class_graph(class_graph, filename, min_edge_reps=True)
+    print class_graph_data
+    # pprint(class_graph_data)
+
+    # prime = 3
+    # power = 2
+    # c_map = gen_psuedo_graph_edge_map(prime, power)
+    # # pprint(c_map)
+    # c_edges = [(0, 1, 14)]
+    # psuedo_graph = create_psuedo_graph(c_edges, prime, power, c_map)
+    # real_graph = psuedo_to_real(psuedo_graph)
+    # # print real_graph.edges()
+    # class_graph = explore_lc_orbit(real_graph)
+    # filename = 'class_graphs/tests/qudit_3_2_2GHZ_test'
+    # class_graph_data = export_class_graph(
+    #     class_graph, filename, min_edge_reps=True)
+    # pprint(class_graph_data)
+
+    # prime = 2
+    # power = 2
+    # c_map = gen_psuedo_graph_edge_map(prime, power)
+    # pprint(c_map)
+    # c_edges = [(0, 1, 7), (1, 2, 7)]
+    # psuedo_graph = create_psuedo_graph(c_edges, prime, power, c_map)
+    # real_graph = psuedo_to_real(psuedo_graph)
+    # class_graph = explore_lc_orbit(real_graph, save_edges=False)
+    # filename = 'class_graphs/tests/ququart_3GHZ_test'
+    # class_graph_size = sys.getsizeof(class_graph)
+    # print
+    # print class_graph_size
+    # class_graph_data = export_class_graph(
+    #     class_graph, filename, min_edge_reps=True)
+    # class_graph_size = sys.getsizeof(class_graph_data)
+    # print
+    # print class_graph_size
+    # pprint(class_graph_data)
+
+    # prime = 2
+    # power = 2
+    # c_map = gen_psuedo_graph_edge_map(prime, power)
+    # # pprint(c_map)
+    # c_edges = [(0, 1, 7), (0, 2, 7), (0, 3, 7)]
+    # psuedo_graph = create_psuedo_graph(c_edges, prime, power, c_map)
+    # real_graph = psuedo_to_real(psuedo_graph)
+    # class_graph = explore_lc_orbit(real_graph)
+    # filename = 'class_graphs/ququarts/ququart_4GHZ'
+    # class_register = export_class_register(class_graph, filename,
+    #                                        min_edge_reps=True)
+    # class_graph_data = export_class_graph(class_graph, filename,
+    #                                       min_edge_reps=True)
+    # # pprint(class_graph_data)
+
+    # prime = 3
+    # power = 2
+    # c_map = gen_psuedo_graph_edge_map(prime, power)
+    # # pprint(c_map)
+    # c_edges = [(0, 1, 14), (0, 2, 14)]
+    # psuedo_graph = create_psuedo_graph(c_edges, prime, power, c_map)
+    # real_graph = psuedo_to_real(psuedo_graph)
+    # class_graph = explore_lc_orbit(real_graph, save_edges=False)
+    # filename = 'class_graphs/qudit_3-2/qudit_3-2_3GHZ'
+    # class_register = export_class_register(class_graph, filename,
+    #                                        min_edge_reps=True)
+    # print len(class_register)
+    # class_graph_data = export_class_graph(
+    # class_graph, filename, min_edge_reps=True)
+    # pprint(class_graph_data)
+
+    # prime = 3
+    # power = 2
+    # c_map = gen_psuedo_graph_edge_map(prime, power)
+    # # pprint(c_map)
+    # c_edges = [(0, 1, 14), (0, 2, 14), (0, 3, 14)]
+    # psuedo_graph = create_psuedo_graph(c_edges, prime, power, c_map)
+    # real_graph = psuedo_to_real(psuedo_graph)
+    # class_graph = explore_lc_orbit(real_graph, save_edges=False)
+    # filename = 'class_graphs/qudit_3-2/qudit_3-2_4GHZ'
+    # class_register = export_class_register(class_graph, filename,
+    #                                        min_edge_reps=True)
+    # print len(class_register)
+    # class_graph_data = export_class_graph(
+    #     class_graph, filename, min_edge_reps=True)
+    # pprint(class_graph_data)
+
+    # n = 5
+    # edges = [(i, (i + 1) % n) for i in range(n)]
+    # g = nx.Graph(edges)
+    # min_edge_reps = True
+    # class_graph = explore_lc_orbit(g)
+    # filename = 'class_graphs/tests/5-ring_test'
+    # class_graph_data = export_class_graph(
+    #     class_graph, filename, min_edge_reps=True)
+
+    # n = 5
+    # edges = [(i, (i + 1)) for i in range(n-1)]
+    # g = nx.Graph(edges)
+    # min_edge_reps = True
+    # class_graph = explore_lc_orbit(g)
+    # filename = 'class_graphs/tests/5-line_test'
+    # class_graph_data = export_class_graph(
+    #     class_graph, filename, min_edge_reps=True)
+
+    # n = 6
+    # edges = [(i, (i + 1) % n) for i in range(n)]
+    # edges += [(0, 2), (5, 3), (1, 4)]
+    # print edges
+    # g = nx.Graph(edges)
+    # min_edge_reps = True
+    # class_graph = explore_lc_orbit(g)
+    # filename = 'class_graphs/tests/AME6-2_test'
+    # class_graph_data = export_class_graph(
+    #     class_graph, filename, min_edge_reps=True)
+
+    # from random import randint
+    # n = 5
+    # prime = 3
+    # w_edges = [(i, (i + 1) % n, randint(1, prime-1)) for i in range(n)]
+    # g = create_prime_graph(w_edges, prime)
+    # min_edge_reps = True
+    # class_graph = explore_lc_orbit(g)
+    # filename = 'class_graphs/tests/prime_ring%d-%d_test' % (n, prime)
+    # class_graph_data = export_class_graph(
+    #     class_graph, filename, min_edge_reps=False)
+
+    # from MDS_AME_states import from_MDS_code
+    # prime = 2
+    # power = 1
+    # A = [[1, 1]]
+    # graph = from_MDS_code(A, prime, power)
+    # class_graph = explore_lc_orbit(graph)
+    # filename = 'class_graphs/tests/AME3-2_test'
+    # print filename
+    # class_graph_data = export_class_graph(
+    #     class_graph, filename, min_edge_reps=False)
+
+    # prime = 3
+    # power = 1
+    # A = [[1, 1], [1, 2]]
+    # graph = from_MDS_code(A, prime, power)
+    # class_graph = explore_lc_orbit(graph)
+    # filename = 'class_graphs/tests/AME4-3_test'
+    # print filename
+    # class_graph_data = export_class_graph(
+    #     class_graph, filename, min_edge_reps=False)
+
+    # prime = 5
+    # power = 1
+    # A = [[1, 1, 1], [1, 2, 3], [1, 3, 4]]
+    # graph = from_MDS_code(A, prime, power)
+    # min_edge_reps = True
+    # class_graph = explore_lc_orbit(graph)
+    # filename = 'class_graphs/tests/AME6-5_test'
+    # print filename
+    # class_graph_data = export_class_graph(
+    #     class_graph, filename, min_edge_reps=False)

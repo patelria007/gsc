@@ -2,20 +2,18 @@
 import os
 import csv
 import sys
+import time
 import numpy as np
 import networkx as nx
 import itertools as it
+from time import time
 from tqdm import tqdm
+from random import shuffle
 from pprint import pprint
 # Local modules
 from gsc.get_nauty import hash_graph
-from gsc.psuedo_graphs import (
-    real_graph_to_psu_edges,
-    gen_psuedo_graph_edge_map,
-    create_psuedo_graph,
-    psuedo_to_real,
-)
-from gsc.explore_lc_orbit import explore_lc_orbit
+from gsc.psuedo_graphs import *
+from gsc.explore_lc_orbit import explore_lc_orbit, export_class_register
 
 
 def init_search_database(prime, power, nodes):
@@ -39,7 +37,7 @@ def init_search_database(prime, power, nodes):
         writer = csv.writer(file)
         writer.writerow([prime, power, nodes])
     # Writes complete list of edge configs to file
-    max_edges = nodes * (nodes - 1) // 2
+    max_edges = nodes * (nodes - 1) / 2
     all_edge_configs = it.product(range(prime ** (power ** 2)),
                                   repeat=max_edges)
     edge_configs = \
@@ -143,7 +141,7 @@ def make_isomorph_func(edge_index, n):
     return isomorph_configs
 
 
-def remove_disconnected_configs(directory, edge_config, isomorph_configs):
+def remove_disconnected_configs(edge_config, isomorph_configs):
     """ Removes all graphs which are siliarly disconnected incl. isomorphs """
     # Finds the edge occupancies of all isomorphic configurations
     iso_occs = set(tuple(map(bool, config))
@@ -165,7 +163,7 @@ def remove_disconnected_configs(directory, edge_config, isomorph_configs):
     os.rename(tmp_filename, filename)
 
 
-def find_all_classes(directory, power, prime):
+def find_all_classes(directory):
     """ Finds all members of all classes """
     # Gets edge indices and state params and generates edge map
     filename = directory + '/edge_index.csv'
@@ -185,6 +183,7 @@ def find_all_classes(directory, power, prime):
     rg_file = directory + '/remaining_graphs.csv'
     rem_graphs_size = os.path.getsize(rg_file)
     pbar = tqdm(total=rem_graphs_size)
+    print rem_graphs_size
     while True:
         rem_update = rem_graphs_size - os.path.getsize(rg_file)
         if rem_update >= 0:
@@ -202,7 +201,7 @@ def find_all_classes(directory, power, prime):
         if not nx.is_connected(init_graph.to_undirected()):
             tqdm.write("Disconnected. Removing isomorphs... ")
             # Removes any isomorphic graphs from remaining
-            remove_disconnected_configs(directory, edge_config, isomorph_configs)
+            remove_disconnected_configs(edge_config, isomorph_configs)
             tqdm.write("Done")
             continue
         init_graph = psuedo_to_real(init_graph)
@@ -218,7 +217,7 @@ def find_all_classes(directory, power, prime):
         class_graph = explore_lc_orbit(init_graph, False, False)
         class_register = [[node, attrs['edges'],
                            attrs['hash'], attrs['nx_graph']]
-                          for node, attrs in class_graph.node.items()]
+                          for node, attrs in class_graph.node.iteritems()]
         nodes, edges, hashes, graphs = zip(*class_register)
         # Formats edge list based on state parameters
         if power == 1:
@@ -247,3 +246,20 @@ def find_all_classes(directory, power, prime):
         write_hashes(directory, hashes)
         tqdm.write("Done")
     pbar.close()
+
+
+if __name__ == '__main__':
+    prime = 2
+    power = 2
+    nodes = 3
+    print prime, power, nodes
+    init_search_database(prime, power, nodes)
+    directory = 'class_databases/' + \
+        'prime_power_p%d_m%d_n%d' % (prime, power, nodes)
+
+    print "Searching"
+    start = time()
+    find_all_classes(directory)
+    end = time() - start
+    runtime = (int(end / 60), int(end % 60))
+    print "Runtime: %dm %ds" % runtime

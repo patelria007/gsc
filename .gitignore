@@ -1,15 +1,3 @@
-# Specific filetypes
-*.csv
-*.json
-*.pyc
-*.png
-*.sublime*
-*.o
-*.so
-.DS_Store
-build
-dist
-gsc.egg-info
-.vim
-.cache
-tags
+results/
+*.txt
+*.log

@@ -1,8 +1,13 @@
 # Python packages
+import os
 import csv
 import sympy as sp
 import numpy as np
+import networkx as nx
 import itertools as it
+from pprint import pprint
+from ast import literal_eval
+from subprocess import check_output
 # Local modules
 from gsc.utils import canonical_edge_order, flatten, powerset
 
@@ -41,6 +46,7 @@ def to_rref(A):
     j = 0
     for i in range(n):
         # While column j has all zero elements, set j = j+1. If j>m return A.
+        # print i, j
         while all(A[i:, j] == 0):
             j += 1
             if j >= m:
@@ -49,10 +55,11 @@ def to_rref(A):
         if A[i, j] == 0:
             for x in range(i+1, n):
                 if A[x, j] != 0:
+                    # print x
                     A[[x, i]] = A[[i, x]]
                     break
         # Divide each element of row i by a_ij, thus making the pivot a_ij = 1.
-        A[i] //= A[i, j]
+        A[i] /= A[i, j]
         # For each row k from 1 to n, with k != i,
         # subtract row i multiplied by a_kj from row k.
         for k in [k for k in range(n) if k != i]:
@@ -73,11 +80,11 @@ def GF2nullspace(A):
     # Permutes columns of A into [ I_n | P ] form (I_n is n x n, P is n x k)
     n, m = A.shape
     perms = []
-    Id = np.eye(n, dtype=int)
+    I = np.eye(n, dtype=int)
     for i in range(n):
-        while A[:, i].tolist() != Id[:, i].tolist():
-            perm = list(range(i, m))
-            A[:, perm] = A[:, list(range(i + 1, m)) + [i]]
+        while A[:, i].tolist() != I[:, i].tolist():
+            perm = range(i, m)
+            A[:, perm] = A[:, range(i + 1, m) + [i]]
             perms.append(perm)
     P = A[:, n:]
     # N(A) is spanned by [P^T | I_k ] (P^T is k x n and I_k is k x k)
@@ -98,11 +105,11 @@ def are_lc_equiv(g1, g2):
     am2, k2 = get_adjacency_matrix(g2)
     dim1, dim2 = len(k1), len(k2)
     if k1 != k2 or am1.shape != (dim1, dim1) or am2.shape != (dim2, dim2):
-        return False, None
+        raise False, None
     # Defines binary matrices
-    Id = sp.eye(dim1)
-    S1 = sp.Matrix(am1).col_join(Id)
-    S2 = sp.Matrix(am2).col_join(Id)
+    I = sp.eye(dim1)
+    S1 = sp.Matrix(am1).col_join(I)
+    S2 = sp.Matrix(am2).col_join(I)
     # Defines symbolic variables
     A = sp.symbols('a:' + str(dim1), bool=True)
     B = sp.symbols('b:' + str(dim1), bool=True)
@@ -111,11 +118,11 @@ def are_lc_equiv(g1, g2):
     # Defines solution matrix basis
     abcd = flatten(zip(A, B, C, D))
     no_vars = len(abcd)
-    no_qubits = no_vars // 4
+    no_qubits = no_vars / 4
     # Creates symbolic binary matrix
     A, B, C, D = sp.diag(*A), sp.diag(*B), sp.diag(*C), sp.diag(*D)
     Q = A.row_join(B).col_join(C.row_join(D))
-    P = sp.zeros(dim1).row_join(Id).col_join(Id.row_join(sp.zeros(dim1)))
+    P = sp.zeros(dim1).row_join(I).col_join(I.row_join(sp.zeros(dim1)))
     # Constructs matrix to solve
     X = [i for i in S1.T * Q.T * P * S2]
     X = np.array([[x.coeff(v) for v in abcd] for x in X], dtype=int)
@@ -135,3 +142,18 @@ def are_lc_equiv(g1, g2):
         return True, V
     else:
         return False, None
+
+
+if __name__ == '__main__':
+    e1 = [(0, 1), (1, 2)]
+    g1 = nx.Graph(e1)
+    e2 = [(0, 1), (1, 2), (2, 0)]
+    g2 = nx.Graph(e2)
+    print are_lc_equiv(g1, g2)
+
+    e1 = [(0, 1), (0, 2), (0, 3), (0, 4), (0, 5), (1, 2), (1, 3),
+          (1, 4), (1, 5), (2, 3), (2, 4), (2, 5), (3, 4), (3, 5), (4, 5)]
+    e2 = [(0, 1), (0, 2), (0, 3), (0, 4), (0, 5)]
+    g1 = nx.Graph(e1)
+    g2 = nx.Graph(e2)
+    print are_lc_equiv(g1, g2)

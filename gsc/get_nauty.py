@@ -2,9 +2,11 @@
 from math import log
 import networkx as nx
 import pynauty as pyn
+from pprint import pprint
 from collections import defaultdict
+import matplotlib.pyplot as plt
 # Local modules
-from gsc.utils import int_to_bits, copy_graph
+from gsc.utils import flatten, int_to_bits, copy_graph
 
 
 def qudit_graph_map(nx_wg, partition=None):
@@ -18,7 +20,7 @@ def qudit_graph_map(nx_wg, partition=None):
     layers = range(n_layers)
     # If node is prime power, applies colouring across same member-nodes
     if nx_wg.__dict__.get('power', 1) > 1:
-        _, m, f = nx_wg.prime, nx_wg.power, nx_wg.families
+        p, m, f = nx_wg.prime, nx_wg.power, nx_wg.families
         # Partitions based on which member of the family node is
         if partition == 'member':
             coloring = [[(l, (n, i)) for n in range(f)]
@@ -66,14 +68,15 @@ def convert_nx_to_pyn(nx_g, partition=None):
     """
     # If graph represents nD qudit graph, map to coloured layer graph
     coloring = []
+    edges = tuple(set(nx_g.edges.data('weight')))
     if nx_g.__dict__.get('dimension', 2) > 2:
         nx_g, coloring = qudit_graph_map(nx_g, partition)
     # Relabels nodes with integers for compatibility with Pynauty
-    nodes, neighs = list(zip(*nx_g.adjacency()))
+    nodes, neighs = zip(*nx_g.adjacency())
     to_int_node_map = {n: i for i, n in enumerate(nodes)}
     relabel = to_int_node_map.get
     nodes = map(relabel, nodes)
-    neighs = [list(map(relabel, node_neighs.keys())) for node_neighs in neighs]
+    neighs = [map(relabel, node_neighs.keys()) for node_neighs in neighs]
     coloring = [set(map(relabel, colour)) for colour in coloring]
     # Creates Pynauty graph
     graph_adj = {node: node_neighs for node, node_neighs in zip(nodes, neighs)}
@@ -124,7 +127,7 @@ def find_rep_nodes(nx_g):
     for node, equiv in enumerate(orbits):
         node_equivs[node_map[equiv]].append(node_map[node])
     # Removes any LC's that act trivially on the graph (i.e. act on d=1 nodes)
-    node_equivs = {node: equivs for node, equivs in node_equivs.items()
+    node_equivs = {node: equivs for node, equivs in node_equivs.iteritems()
                    if nx_g.degree(node) > 1}
     # If multigraph, returns orbits of nodes in first layer
     if nx_g.__dict__.get('dimension', 2) > 2:
