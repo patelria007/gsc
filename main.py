@@ -41,7 +41,8 @@ MODE = "parallel"
 NUM_CLASSES = 3132
 
 # Number of parallel worker processes
-NUM_WORKERS = 1
+NUM_WORKERS = int(os.environ.get("SLURM_CPUS_PER_TASK", os.cpu_count()))
+#NUM_WORKERS = 1
 
 # Either start from stratch, or set this to false, to pick up where the code last left off
 # in the case that you stopped running the code, or, in my case, memory crashed teh program
@@ -233,9 +234,11 @@ def run_parallel(tasks):
         
     ) as executor:
 
-        # Submit all orbit calculations
+        # Map orbit calculations before submitting - chunk them first to avoid bloating head process
+        # Basically, batches tasks together - reduces inter-process communication (IPC) overhead
         futures = [
-            executor.submit(calculate_orbit, task)
+            executor.map(calculate_orbit, tasks, chunksize=10)
+            #executor.submit(calculate_orbit, task)
             for task in tasks
         ]
 

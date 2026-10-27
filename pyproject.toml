@@ -1,0 +1,20 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "gsc"
+version = "2.0"
+description = "\"gsc\" or \"graph state compass\" is a Python package containing a number of tools used for mapping and depicting the local Clifford equivalence classes of quantum graph states."
+authors = [
+    { name = "Sam Morley-Short" }
+]
+license = { text = "GNU General Public License v3.0" }
+requires-python = ">=3.13"
+dependencies = [
+    "abp",
+    "numpy",
+    "sympy",
+    "matplotlib",
+    "networkx"
+]
