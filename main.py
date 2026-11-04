@@ -86,92 +86,102 @@ def calculate_orbit(task):
 
     class_id, graph, expected_size, output_dir, recalculate = task
 
+    pid = os.getpid()
+    print(f"[DEBUG] [PID: {pid}] Worker picked up class {class_id}...", flush=True)
+
     output_file = output_dir / f"orbit_{class_id}.json"
 
     # Skip the orbit if we already calculated it, turn this off by setting RECALCULATE
     if not recalculate and is_orbit_complete(output_file, expected_size):
         return class_id, "Skipped (verified)"
 
-    # Use GSC to calculate orbit
-    orbit = explore_lc_orbit(
-        graph,
-        save_edges=True,
-        verbose=False
-    )
+    try:
 
-    # I had this to help see what was being calculated, you can use this to check
-    # To see if the edges are matching but I think it slows down the runtime maybe?
-
-    #print(
-    #    f"Class {class_id}: "
-    #    f"{orbit.number_of_nodes()} nodes, "
-    #    f"{orbit.number_of_edges()} connections",
-    #    flush=True
-    #)
-
-    # Check the result before saving
-    calculated_size = orbit.number_of_nodes()
-
-
-    # Here is one check that I do, compare the calculated nodes
-    # TO the number of nodes that Reference 17 tells me I should have
-    if calculated_size != expected_size:
-        raise ValueError(
-            f"Class {class_id}: expected {expected_size} "
-            f"graphs, but found {calculated_size}"
+        # Use GSC to calculate orbit
+        orbit = explore_lc_orbit(
+            graph,
+            save_edges=True,
+            verbose=False
         )
 
-    # I was worried about my program crashing in the middle of calculating an
-    # orbit, if this happens and I rerun my code, it might thinkg that the orbit is
-    #already calculated even though it is incomplete, this should do everything in a 
-    # temporary file, and then once the calculation is finished, only then, will it
-    # Save the result permanently
+        # I had this to help see what was being calculated, you can use this to check
+        # To see if the edges are matching but I think it slows down the runtime maybe?
 
-    #TBH this entire function is AI generated
-    with tempfile.TemporaryDirectory(
-        dir=output_dir
-    ) as temp_dir:
+        #print(
+        #    f"Class {class_id}: "
+        #    f"{orbit.number_of_nodes()} nodes, "
+        #    f"{orbit.number_of_edges()} connections",
+        #    flush=True
+        #)
 
-        temp_base = Path(temp_dir) / f"orbit_{class_id}"
+        # Check the result before saving
+        calculated_size = orbit.number_of_nodes()
 
-        # GSC adds the .json extension during export
-        export_class_graph(orbit, str(temp_base))
 
-        temp_file = temp_base.with_suffix(".json")
-
-        # Validate the exported file
-        if not is_orbit_complete(temp_file, expected_size):
-
-            import json
-
-            with open(temp_file, "r") as f:
-                data = json.load(f)
-
-            print(f"\nValidation failed for class {class_id}")
-            print(f"Expected orbit size: {expected_size}")
-            print(f"Calculated orbit size: {calculated_size}")
-            print(f"JSON keys: {list(data.keys())}")
-
-            if "nodes" in data:
-                print(f"JSON node count: {len(data['nodes'])}")
-
-            if "links" in data:
-                print(f"JSON link count: {len(data['links'])}")
-
-            raise RuntimeError(
-                f"Failed to validate class {class_id}"
+        # Here is one check that I do, compare the calculated nodes
+        # TO the number of nodes that Reference 17 tells me I should have
+        if calculated_size != expected_size:
+            raise ValueError(
+                f"Class {class_id}: expected {expected_size} "
+                f"graphs, but found {calculated_size}"
             )
 
-        # Atomically replace the old file with the valid one
-        os.replace(temp_file, output_file)
+        # I was worried about my program crashing in the middle of calculating an
+        # orbit, if this happens and I rerun my code, it might thinkg that the orbit is
+        #already calculated even though it is incomplete, this should do everything in a 
+        # temporary file, and then once the calculation is finished, only then, will it
+        # Save the result permanently
 
-    # Nuke heavy objects before returning
-    # Forces garbage collection to free memory - important in parallel execution
-    del orbit
-    import gc
-    gc.collect()
+        #TBH this entire function is AI generated
+        with tempfile.TemporaryDirectory(
+            dir=output_dir
+        ) as temp_dir:
 
-    return class_id, "Completed"
+            temp_base = Path(temp_dir) / f"orbit_{class_id}"
+
+            # GSC adds the .json extension during export
+            export_class_graph(orbit, str(temp_base))
+
+            temp_file = temp_base.with_suffix(".json")
+
+            # Validate the exported file
+            if not is_orbit_complete(temp_file, expected_size):
+
+                import json
+
+                with open(temp_file, "r") as f:
+                    data = json.load(f)
+
+                print(f"[DEBUG] [PID: {pid}] Validation failed for class {class_id}")
+                print(f"[DEBUG] [PID: {pid}] Expected orbit size: {expected_size}")
+                print(f"[DEBUG] [PID: {pid}] Calculated orbit size: {calculated_size}")
+                print(f"[DEBUG] [PID: {pid}] JSON keys: {list(data.keys())}")
+
+                if "nodes" in data:
+                    print(f"[DEBUG] [PID: {pid}] JSON node count: {len(data['nodes'])}")
+
+                if "links" in data:
+                    print(f"[DEBUG] [PID: {pid}] JSON link count: {len(data['links'])}")
+
+                raise RuntimeError(
+                    f"Failed to validate class {class_id}"
+                )
+
+            # Atomically replace the old file with the valid one
+            os.replace(temp_file, output_file)
+
+        # Nuke heavy objects before returning
+        # Forces garbage collection to free memory - important in parallel execution
+        del orbit
+        import gc
+        gc.collect()
+
+        return class_id, "Completed"
+
+    except Exception as e:
+        # This prevents a single graph error from taking down the entire pool
+        print(f"[ERROR] [PID: {pid}] Class {class_id} crashed: {str(e)}", flush=True)
+        return class_id, f"Failed: {str(e)}"
 
 
 # ============================================================
@@ -179,11 +189,12 @@ def calculate_orbit(task):
 # ============================================================
 
 def run_serial(tasks):
+    pid = os.getpid()
     results = []
     for task in tasks:
         result = calculate_orbit(task)
         results.append(result)
-        print(f"Completed class {result[0]}", flush=True)
+        print(f"[DEBUG] [PID: {pid}] Completed class {result[0]}", flush=True)
     return results
 
 
@@ -192,7 +203,7 @@ def run_serial(tasks):
 # ============================================================
 
 def run_parallel(tasks, num_workers):
-    print(f"Starting parallel pool with {num_workers} workers...")
+    print(f"[DEBUG] [PID {os.getpid()}] Starting parallel pool with {num_workers} workers...")
 
     # Map orbit calculations before submitting - chunk them first to avoid bloating head process
     # Basically, batches tasks together - reduces inter-process communication (IPC) overhead
@@ -237,33 +248,38 @@ def run_parallel(tasks, num_workers):
 # ============================================================
 def benchmark(mode, graphs, args):
 
-    print(f"\nRunning {mode.upper()} mode")
+    print(f"[DEBUG] [PID: {os.getpid()}] Running {mode.upper()} mode")
 
     # Give each mode its own output directory
     output_dir = args.results_dir / mode
     output_dir.mkdir(parents=True, exist_ok=True)
 
     # Converted [] to () to make it a generator expression - more memory efficient for large datasets
+    print(f"[DEBUG] [PID: {os.getpid()}] CREATING TASKS...")
     tasks = (
         (class_id, graph, expected_size, output_dir, args.recalculate)
         for class_id, graph, expected_size in graphs
     )
+    print(f"[DEBUG] [PID: {os.getpid()}] TASKS PREPARED")
 
     # Start the timer before running calculations
     start = perf_counter()
 
     if mode == "serial":
+        print(f"[DEBUG] [PID: {os.getpid()}] RUNNING TASKS IN SERIAL...")
         results = run_serial(tasks)
     elif mode == "parallel":
-        print("[DEBUG] RUNNING TASKS IN PARALLEL...")
+        print(f"[DEBUG] [PID: {os.getpid()}] RUNNING TASKS IN PARALLEL...")
         results = run_parallel(tasks, args.workers)
     else:
         raise ValueError(f"Unknown mode: {mode}")
 
+    print(f"[DEBUG] [PID: {os.getpid()}] {mode.upper()} MODE COMPLETED")
+
     # Stop after all calculations and exports finish
     elapsed = perf_counter() - start
 
-    print(f"{mode.upper()} time: {elapsed:.6f} seconds")
+    print(f"[DEBUG] [PID: {os.getpid()}] {mode.upper()} time: {elapsed:.6f} seconds")
 
     return elapsed, results
 
@@ -299,9 +315,16 @@ def is_orbit_complete(output_file, expected_size):
 # MAIN PROGRAM
 # ============================================================
 
+def print_arguments(args):
+    print("[DEBUG] ARGUMENTS:")
+    for key, value in vars(args).items():
+        print(f"  {key.upper()}: {value}")
+
 def main():
 
-    print("[DEBUG] READING SETTINGS...")
+    pid = os.getpid()
+
+    print(f"[DEBUG] [PID: {pid}] READING SETTINGS...")
 
     # ============================================================
     # SETTINGS
@@ -317,13 +340,15 @@ def main():
     parser.add_argument("--results-dir", type=Path, default=project_dir / "results", help="Directory to store results")
     args = parser.parse_args()
 
+    print_arguments(args)
+
     # Time the entire execution of main()
-    print("[DEBUG] STARTING TIMER...")
+    print(f"[DEBUG] [PID: {pid}] STARTING TIMER...")
     program_start = perf_counter()
 
     # Load identical input graphs for both approaches
     graphs = load_graphs(args.data_file, args.num_classes)
-    print(f"Loaded {len(graphs)} classes")
+    print(f"[DEBUG] [PID: {pid}] Loaded {len(graphs)} classes")
 
     if args.mode == "serial":
         serial_time, _ = benchmark("serial", graphs, args)
