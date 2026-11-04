@@ -1,7 +1,7 @@
 # Our files to ignore
 results/
-*.txt
 *.log
+pynauty-*
 
 
 # General python files to ignore
