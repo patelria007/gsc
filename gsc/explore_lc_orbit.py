@@ -321,7 +321,7 @@ if __name__ == '__main__':
     filename = 'qutrit_ring_class_graph'
     class_graph_data = \
         export_class_graph(class_graph, filename, min_edge_reps=True)
-    print class_graph_data
+    print(class_graph_data)
     # pprint(class_graph_data)
 
     # prime = 3

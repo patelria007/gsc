@@ -255,6 +255,7 @@ def benchmark(mode, graphs, args):
     if mode == "serial":
         results = run_serial(tasks)
     elif mode == "parallel":
+        print("[DEBUG] RUNNING TASKS IN PARALLEL...")
         results = run_parallel(tasks, args.workers)
     else:
         raise ValueError(f"Unknown mode: {mode}")
@@ -300,6 +301,8 @@ def is_orbit_complete(output_file, expected_size):
 
 def main():
 
+    print("[DEBUG] READING SETTINGS...")
+
     # ============================================================
     # SETTINGS
     # ============================================================
@@ -315,6 +318,7 @@ def main():
     args = parser.parse_args()
 
     # Time the entire execution of main()
+    print("[DEBUG] STARTING TIMER...")
     program_start = perf_counter()
 
     # Load identical input graphs for both approaches

@@ -16,5 +16,6 @@ dependencies = [
     "numpy",
     "sympy",
     "matplotlib",
-    "networkx"
+    "networkx",
+    "pynauty>=2.8.8.1",
 ]
