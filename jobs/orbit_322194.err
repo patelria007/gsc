@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/home/rpatel38/gsc/main.py", line 355, in <module>
+    main()
+    ~~~~^^
+  File "/home/rpatel38/gsc/main.py", line 325, in main
+    graphs = load_graphs(args.data_file, args.num_classes)
+  File "/home/rpatel38/gsc/main.py", line 39, in load_graphs
+    with open(data_file, "r", encoding="utf-8") as file:
+         ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/home/rpatel38/gsc/entanglement10.txt'
