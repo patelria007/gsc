@@ -1,8 +1,8 @@
 # Our files to ignore
-results/
+##results/
 *.log
 pynauty-*
-
+*.bak
 
 # General python files to ignore
 __pycache__/
