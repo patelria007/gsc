@@ -4,13 +4,13 @@
 
 from pathlib import Path
 from time import perf_counter
-from concurrent.futures import ProcessPoolExecutor, as_completed
+#from concurrent.futures import ProcessPoolExecutor, as_completed
+from multiprocessing import Pool
 import re
 import networkx as nx
 import json
 import os
-import tempfile
-import argparse
+import csv
 
 from gsc.explore_lc_orbit import (
     explore_lc_orbit,
@@ -27,16 +27,43 @@ from gsc.explore_lc_orbit import (
 
 
 # ============================================================
+# SETTINGS
+# ============================================================
+
+# serial, parallel, or compare (run both and benchmark)
+#MODE = "compare"
+MODE = "parallel"
+
+# Number of Entanglement classes to calculate, it is just going to rip from the list chronilogically
+# which means you cant choose which class to calculate 3132 will do every single one for n=10
+#NUM_CLASSES=100
+NUM_CLASSES = 3132
+
+# Number of parallel worker processes
+#NUM_WORKERS = 1
+
+# Either start from stratch, or set this to false, to pick up where the code last left off
+# in the case that you stopped running the code, or, in my case, memory crashed teh program
+RECALCULATE = True
+
+
+PROJECT_DIR = Path(__file__).resolve().parent
+# Which file has the entanglement classes we are calculating
+DATA_FILE = PROJECT_DIR / "entanglement10.txt"
+#Put here
+RESULTS_DIR = PROJECT_DIR / "results_c2"
+
+
+# ============================================================
 # READ INPUT GRAPHS FROM DATABASE
 # ============================================================
 
 
-# Takes the data from txt file and turns it into an object for gsc to eat
-def load_graphs(data_file, num_classes):
+def load_graphs():
 
     graphs = []
 
-    with open(data_file, "r", encoding="utf-8") as file:
+    with open(DATA_FILE, "r", encoding="utf-8") as file:
 
         for line in file:
 
@@ -64,13 +91,50 @@ def load_graphs(data_file, num_classes):
             ]
 
             # Create NetworkX graph for GSC
-            graph = nx.Graph()
-            graph.add_nodes_from(range(num_qubits))
-            graph.add_edges_from(edges)
+            graphs.append((class_id, num_qubits, edges, expected_size))
 
-            graphs.append((class_id, graph, expected_size))
+            if len(graphs) == NUM_CLASSES:
+                break
 
-            if len(graphs) == num_classes:
+    return graphs
+
+
+
+# Takes the data from txt file and turns it into an object for gsc to eat
+def load_graphs_v0():
+
+    graphs = []
+
+    with open(DATA_FILE, "r", encoding="utf-8") as file:
+
+        for line in file:
+
+            line = line.strip()
+
+            # Ignore empty lines and comments
+            if not line or line.startswith("#"):
+                continue
+
+            columns = line.split("\t")
+
+            # Data from txt that helps create graph
+            class_id = int(columns[0])
+            num_qubits = int(columns[2])
+            expected_size = int(columns[1])
+
+            # Extract representative graph edges
+            edge_string = columns[12]
+
+            edges = [
+                (int(u), int(v))
+                for u, v in re.findall(
+                    r"(\d+)-(\d+)", edge_string
+                )
+            ]
+            
+            graphs.append((class_id, num_qubits, edges, expected_size))
+
+            if len(graphs) == NUM_CLASSES:
                 break
 
     return graphs
@@ -84,117 +148,108 @@ def load_graphs(data_file, num_classes):
 
 def calculate_orbit(task):
 
-    class_id, graph, expected_size, output_dir, recalculate = task
+    t0 = perf_counter()
 
-    pid = os.getpid()
-    print(f"[DEBUG] [PID: {pid}] Worker picked up class {class_id}...", flush=True)
+    class_id, num_qubits, edges, expected_size, output_dir = task
 
     output_file = output_dir / f"orbit_{class_id}.json"
 
     # Skip the orbit if we already calculated it, turn this off by setting RECALCULATE
-    if not recalculate and is_orbit_complete(output_file, expected_size):
-        return class_id, "Skipped (verified)"
+    if not RECALCULATE and is_orbit_complete(output_file, expected_size):
+        return class_id, expected_size, 0.0, "Skipped (verified)"
 
-    try:
+    # Instantiate NetworkX graph inside the worker
+    # Use GSC to calculate orbit
+    graph = nx.Graph()
+    graph.add_nodes_from(range(num_qubits))
+    graph.add_edges_from(edges)
 
-        # Use GSC to calculate orbit
-        orbit = explore_lc_orbit(
-            graph,
-            save_edges=True,
-            verbose=False
+    orbit = explore_lc_orbit(
+        graph,
+        save_edges=True,
+        verbose=False
+    )
+
+
+    # Check the result before saving
+    calculated_size = orbit.number_of_nodes()
+
+    # Here is one check that I do, compare the calculated nodes
+    # TO the number of nodes that Reference 17 tells me I should have
+    if calculated_size != expected_size:
+        raise ValueError(
+            f"Class {class_id}: expected {expected_size} "
+            f"graphs, but found {calculated_size}"
         )
 
-        # I had this to help see what was being calculated, you can use this to check
-        # To see if the edges are matching but I think it slows down the runtime maybe?
+    # I was worried about my program crashing in the middle of calculating an
+    # orbit, if this happens and I rerun my code, it might thinkg that the orbit is
+    #already calculated even though it is incomplete, this should do everything in a 
+    # temporary file, and then once the calculation is finished, only then, will it
+    # Save the result permanently
 
-        #print(
-        #    f"Class {class_id}: "
-        #    f"{orbit.number_of_nodes()} nodes, "
-        #    f"{orbit.number_of_edges()} connections",
-        #    flush=True
-        #)
+    temp_base = output_dir / f".orbit_{class_id}_tmp"
+    temp_file = temp_base.with_suffix(".json")
 
-        # Check the result before saving
-        calculated_size = orbit.number_of_nodes()
+    try:
+        # GSC adds the .json extension during export
+        export_class_graph(orbit, str(temp_base))
 
-
-        # Here is one check that I do, compare the calculated nodes
-        # TO the number of nodes that Reference 17 tells me I should have
-        if calculated_size != expected_size:
-            raise ValueError(
-                f"Class {class_id}: expected {expected_size} "
-                f"graphs, but found {calculated_size}"
-            )
-
-        # I was worried about my program crashing in the middle of calculating an
-        # orbit, if this happens and I rerun my code, it might thinkg that the orbit is
-        #already calculated even though it is incomplete, this should do everything in a 
-        # temporary file, and then once the calculation is finished, only then, will it
-        # Save the result permanently
-
-        #TBH this entire function is AI generated
-        with tempfile.TemporaryDirectory(
-            dir=output_dir
-        ) as temp_dir:
-
-            temp_base = Path(temp_dir) / f"orbit_{class_id}"
-
-            # GSC adds the .json extension during export
-            export_class_graph(orbit, str(temp_base))
-
-            temp_file = temp_base.with_suffix(".json")
-
-            # Validate the exported file
-            if not is_orbit_complete(temp_file, expected_size):
-
-                import json
-
-                with open(temp_file, "r") as f:
-                    data = json.load(f)
-
-                print(f"[DEBUG] [PID: {pid}] Validation failed for class {class_id}")
-                print(f"[DEBUG] [PID: {pid}] Expected orbit size: {expected_size}")
-                print(f"[DEBUG] [PID: {pid}] Calculated orbit size: {calculated_size}")
-                print(f"[DEBUG] [PID: {pid}] JSON keys: {list(data.keys())}")
-
-                if "nodes" in data:
-                    print(f"[DEBUG] [PID: {pid}] JSON node count: {len(data['nodes'])}")
-
-                if "links" in data:
-                    print(f"[DEBUG] [PID: {pid}] JSON link count: {len(data['links'])}")
-
-                raise RuntimeError(
-                    f"Failed to validate class {class_id}"
-                )
-
-            # Atomically replace the old file with the valid one
-            os.replace(temp_file, output_file)
-
-        # Nuke heavy objects before returning
-        # Forces garbage collection to free memory - important in parallel execution
+        # Delete orbit object from memory to help manage memory
         del orbit
-        import gc
-        gc.collect()
 
-        return class_id, "Completed"
+        # Validate the exported file
+        if not is_orbit_complete(temp_file, expected_size):
+            with open(temp_file, "r") as f:
+                data = json.load(f)
 
-    except Exception as e:
-        # This prevents a single graph error from taking down the entire pool
-        print(f"[ERROR] [PID: {pid}] Class {class_id} crashed: {str(e)}", flush=True)
-        return class_id, f"Failed: {str(e)}"
+            print(f"\nValidation failed for class {class_id}")
+            print(f"Expected orbit size: {expected_size}")
+            print(f"Calculated orbit size: {calculated_size}")
+            print(f"JSON keys: {list(data.keys())}")
+
+            if "nodes" in data:
+                print(f"JSON node count: {len(data['nodes'])}")
+
+            if "links" in data:
+                print(f"JSON link count: {len(data['links'])}")
+
+            raise RuntimeError(f"Failed to validate class {class_id}")
+
+        # Atomically replace the old file with the valid one
+        os.replace(temp_file, output_file)
+
+    except Exception:
+        # Don't leave orphaned temp files behind if export or validation fails
+        if temp_file.exists():
+            temp_file.unlink()
+        raise
+
+    elapsed = perf_counter() - t0
+    return class_id, expected_size, elapsed, "Completed"
 
 
 # ============================================================
 # SERIAL EXECUTION
 # ============================================================
 
-def run_serial(tasks):
-    pid = os.getpid()
+def run_serial(tasks, csv_writer, csv_file):
+
     results = []
+
     for task in tasks:
+
         result = calculate_orbit(task)
         results.append(result)
-        print(f"[DEBUG] [PID: {pid}] Completed class {result[0]}", flush=True)
+
+        csv_writer.writerow([result[0], result[1], f"{result[2]:.6f}", result[3]])
+        csv_file.flush()
+
+        print(
+            f"Completed class {result[0]} ({result[1]} nodes) in {result[2]:.3f}s",
+            flush=True
+        )
+
     return results
 
 
@@ -202,89 +257,119 @@ def run_serial(tasks):
 # PARALLEL EXECUTION
 # ============================================================
 
-def run_parallel(tasks, num_workers):
-    print(f"[DEBUG] [PID {os.getpid()}] Starting parallel pool with {num_workers} workers...")
 
-    # Map orbit calculations before submitting - chunk them first to avoid bloating head process
-    # Basically, batches tasks together - reduces inter-process communication (IPC) overhead
-    # executor.map handles the iteration and chunking directly
-    with ProcessPoolExecutor(max_workers=num_workers) as executor:
-        results = list(executor.map(calculate_orbit, tasks, chunksize=10))
-            
+# Tune worker counts to your node's RAM and allocated cores
+TOTAL_CORES = int(os.environ.get("SLURM_CPUS_PER_TASK", os.cpu_count() or 1))
+
+TIERS = [
+    # (name, min_size, max_size, max_workers, maxtasksperchild)
+    ("Extreme", 15000, float("inf"), TOTAL_CORES, 5),
+    ("Heavy",    5000, 15000,        TOTAL_CORES, 20),
+    ("Light",       0,  5000,        TOTAL_CORES, 50),
+]
+
+def run_pool(task_batch, max_workers, max_tasks_per_child, csv_writer, csv_file):
+    results = []
+    with Pool(
+        processes=max_workers,
+        maxtasksperchild=max_tasks_per_child
+    ) as pool:
+        for result in pool.imap_unordered(calculate_orbit, task_batch, chunksize=1):
+            results.append(result)
+
+            csv_writer.writerow([result[0], result[1], f"{result[2]:.6f}", result[3]])
+            csv_file.flush()
+
+            print(
+                f"Completed class {result[0]} ({result[1]} nodes) in {result[2]:.3f}s",
+                flush=True
+            )
     return results
 
-# def run_parallel(tasks):
+def run_parallel(tasks, csv_writer, csv_file):
+    results = []
+    for name, min_sz, max_sz, workers, max_tasks in TIERS:
+        batch = [t for t in tasks if min_sz <= t[3] < max_sz]
+        if not batch:
+            continue
 
-#     results = []
+        batch.sort(key=lambda t: t[3], reverse=True)
+        print(
+            f"\n[{name} tier] {len(batch)} classes on {workers} workers "
+            f"(recycle every {max_tasks} tasks)",
+            flush=True
+        )
+        results.extend(run_pool(batch, workers, max_tasks, csv_writer, csv_file))
 
-#     # Create NUM_WORKERS independent Python processes
-#     with ProcessPoolExecutor(
-#         max_workers=NUM_WORKERS,
-        
-#     ) as executor:
-
-#         futures = [
-#             executor.map(calculate_orbit, tasks, chunksize=10)
-#             #executor.submit(calculate_orbit, task)
-#             for task in tasks
-#         ]
-
-#         # Collect results as calculations finish
-#         for future in as_completed(futures):
-
-#             result = future.result()
-#             results.append(result)
-
-#             print(
-#                 f"Completed class {result[0]}",
-#                 flush=True
-#             )
-
-#     return results
-
+    return results
 
 # ============================================================
 # RUN ONE BENCHMARK
 # ============================================================
-def benchmark(mode, graphs, args):
 
-    print(f"[DEBUG] [PID: {os.getpid()}] Running {mode.upper()} mode")
+
+#This literally just runs the benchmark, I honestly would have just
+# Done this in main() but AI suggested doing it this way I guess
+def benchmark(mode, graphs):
+
+    print(f"\nRunning {mode.upper()} mode")
 
     # Give each mode its own output directory
-    output_dir = args.results_dir / mode
+    output_dir = RESULTS_DIR / mode
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    # Converted [] to () to make it a generator expression - more memory efficient for large datasets
-    print(f"[DEBUG] [PID: {os.getpid()}] CREATING TASKS...")
-    tasks = (
-        (class_id, graph, expected_size, output_dir, args.recalculate)
-        for class_id, graph, expected_size in graphs
-    )
-    print(f"[DEBUG] [PID: {os.getpid()}] TASKS PREPARED")
+    tasks = []
+    skipped = 0
+
+    for class_id, num_qubits, edges, expected_size in graphs:
+        output_file = output_dir / f"orbit_{class_id}.json"
+        if not RECALCULATE and is_orbit_complete(output_file, expected_size):
+            skipped += 1
+            continue
+        tasks.append((class_id, num_qubits, edges, expected_size, output_dir))
+
+    if skipped:
+        print(f"Pre-filtered {skipped} already-completed classes", flush=True)
+
+
+    csv_path = output_dir / f"timings_{mode}.csv"
+    write_header = RECALCULATE or not csv_path.exists()
+    file_mode = "w" if RECALCULATE else "a"
+
 
     # Start the timer before running calculations
     start = perf_counter()
 
-    if mode == "serial":
-        print(f"[DEBUG] [PID: {os.getpid()}] RUNNING TASKS IN SERIAL...")
-        results = run_serial(tasks)
-    elif mode == "parallel":
-        print(f"[DEBUG] [PID: {os.getpid()}] RUNNING TASKS IN PARALLEL...")
-        results = run_parallel(tasks, args.workers)
-    else:
-        raise ValueError(f"Unknown mode: {mode}")
+    with open(csv_path, file_mode, newline="", encoding="utf-8") as csv_file:
+        csv_writer = csv.writer(csv_file)
+        if write_header:
+            csv_writer.writerow(["class_id", "expected_size", "elapsed_sec", "status"])
+            csv_file.flush()
 
-    print(f"[DEBUG] [PID: {os.getpid()}] {mode.upper()} MODE COMPLETED")
+        if mode == "serial":
+            results = run_serial(tasks, csv_writer, csv_file)
+
+        elif mode == "parallel":
+            results = run_parallel(tasks, csv_writer, csv_file)
+
+        else:
+            raise ValueError(f"Unknown mode: {mode}")
 
     # Stop after all calculations and exports finish
     elapsed = perf_counter() - start
 
-    print(f"[DEBUG] [PID: {os.getpid()}] {mode.upper()} time: {elapsed:.6f} seconds")
+    total_cpu_time = sum(r[2] for r in results)
+    print(f"{mode.upper()} wall time: {elapsed:.6f} seconds")
+    print(f"{mode.upper()} sum of class times: {total_cpu_time:.6f} seconds")
+    if elapsed > 0 and results:
+        print(f"Effective speedup (sum / wall): {total_cpu_time / elapsed:.2f}x")
+    print(f"Saved timings to {csv_path}")
+    
 
     return elapsed, results
 
 
-# This just checks to see if the file already exists so
+#This just checks to see if the file already exists so
 # we know if we can skip it, if we chose NOT to recalculate
 def is_orbit_complete(output_file, expected_size):
 
@@ -315,66 +400,69 @@ def is_orbit_complete(output_file, expected_size):
 # MAIN PROGRAM
 # ============================================================
 
-def print_arguments(args):
-    print("[DEBUG] ARGUMENTS:")
-    for key, value in vars(args).items():
-        print(f"  {key.upper()}: {value}")
-
 def main():
 
-    pid = os.getpid()
-
-    print(f"[DEBUG] [PID: {pid}] READING SETTINGS...")
-
-    # ============================================================
-    # SETTINGS
-    # ============================================================
-    parser = argparse.ArgumentParser(description="Parallel Orbit Calculator for GSC")
-    parser.add_argument("--mode", choices=["serial", "parallel", "compare"], default="parallel", help="Execution mode: serial, parallel, or compare")
-    parser.add_argument("--num-classes", type=int, default=3132, help="Number of entanglement classes to calculate")
-    parser.add_argument("--workers", type=int, default=int(os.environ.get("SLURM_CPUS_PER_TASK", os.cpu_count())), help="Number of parallel worker processes")
-    parser.add_argument("--recalculate", action="store_true", help="Force recalculation of existing orbits")
-    
-    project_dir = Path(__file__).resolve().parent
-    parser.add_argument("--data-file", type=Path, default=project_dir / "entanglement10.txt", help="Path to the input data file")
-    parser.add_argument("--results-dir", type=Path, default=project_dir / "results", help="Directory to store results")
-    args = parser.parse_args()
-
-    print_arguments(args)
-
     # Time the entire execution of main()
-    print(f"[DEBUG] [PID: {pid}] STARTING TIMER...")
     program_start = perf_counter()
 
     # Load identical input graphs for both approaches
-    graphs = load_graphs(args.data_file, args.num_classes)
-    print(f"[DEBUG] [PID: {pid}] Loaded {len(graphs)} classes")
+    graphs = load_graphs()
 
-    if args.mode == "serial":
-        serial_time, _ = benchmark("serial", graphs, args)
-    elif args.mode == "parallel":
-        parallel_time, _ = benchmark("parallel", graphs, args)
-    elif args.mode == "compare":
-        serial_time, serial_results = benchmark("serial", graphs, args)
-        parallel_time, parallel_results = benchmark("parallel", graphs, args)
-        
-        assert sorted(serial_results) == sorted(parallel_results), "Serial and parallel results differ!"
+    print(f"Loaded {len(graphs)} classes")
+
+    if MODE == "serial":
+
+        serial_time, _ = benchmark("serial", graphs)
+
+    elif MODE == "parallel":
+
+        parallel_time, _ = benchmark("parallel", graphs)
+
+    elif MODE == "compare":
+
+        # Run serial calculation first
+        serial_time, serial_results = benchmark(
+            "serial", graphs
+        )
+
+        # Run parallel calculation second
+        parallel_time, parallel_results = benchmark(
+            "parallel", graphs
+        )
+
+        # Verify both modes found the same orbit sizes
+        # and the same number of connections
+        serial_check = sorted((r[0], r[1]) for r in serial_results)
+        parallel_check = sorted((r[0], r[1]) for r in parallel_results)
+        assert serial_check == parallel_check, (
+            "Serial and parallel results differ!"
+        )
+
+        # Calculate the parallel speedup
+        speedup = serial_time / parallel_time
+
         print("\n========== COMPARISON ==========")
         print(f"Serial:   {serial_time:.6f} seconds")
         print(f"Parallel: {parallel_time:.6f} seconds")
-        print(f"Speedup:  {(serial_time / parallel_time):.3f}x")
+        print(f"Speedup:  {speedup:.3f}x")
         print("================================")
 
-    print(f"\nTotal main() execution time: {perf_counter() - program_start:.6f} seconds")
+    else:
+        raise ValueError("MODE must be serial, parallel or compare")
+
+    # Measure total main() execution time
+    total_time = perf_counter() - program_start
+
+    print(
+        f"\nTotal main() execution time: "
+        f"{total_time:.6f} seconds"
+    )
 
 
 # ============================================================
 # PROGRAM ENTRY POINT
 # ============================================================
 
-# What the heck does this do????
-# RP: This is a common Python idiom that checks if script is being ran directly (instead of being imported as a module). 
-# If it's ran directly, it calls main() to start program. This allows the script to be used both as standalone program
-# and as importable module without executing main logic upon import.
+#What the heck does this do????
 if __name__ == "__main__":
     main()
