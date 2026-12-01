@@ -68,7 +68,7 @@ Correctness and completeness are enforced at three levels inside main.py:
 
 ## Independent Verification of the Dataset
 
-The `Verification_Submission/` folder contains an independent check of the full $n=10$ dataset (completeness, orbit correctness and state-to-orbit mapping) that does not use gsc, plus `lookup.py`, which returns the entanglement class of any 10-qubit graph state. Setup, input paths, commands and results are described in [`Verification_Submission/README_Verification.md`](Verification_Submission/README_Verification.md); the results are summarised in `Verification_Submission/REPORT.md`.
+The `Verification/` folder contains an independent check of the full $n=10$ dataset (completeness, orbit correctness and state-to-orbit mapping) that does not use gsc, plus `lookup.py`, which returns the entanglement class of any 10-qubit graph state. Setup, input paths, commands and results are described in [`Verification/README_Verification.md`](Verification/README_Verification.md); the results are summarised in `Verification/REPORT.md`.
 
 ## Output & Dataset Structure
 
