@@ -1,9 +1,10 @@
 # gsc - Graph State Compass (Parallel $n=10$ Orbit Pipeline)
 
-This forked repository is modified for **CSC 791 / ECE 591: Quantum Communications & Networks** (NC State University).
+This repository modifies the work of Sam Morley-Short in [gsc](https://github.com/sammorley-short/gsc/tree/v2.0). Our work is for the **CSC 791 / ECE 591: Quantum Communications & Networks** graduate class at NC State University.
 
 * **Professor:** Dr. Jianqing Liu  
 * **Group Members:** Ria Patel, Michael Ruhmel, Abhishek Das, Selina Nie
+* **Semester:** Fall 2026
 
 Base `gsc` source files were imported from the [Zenodo artifact](https://zenodo.org/records/2582616) rather than [GitHub](https://github.com/sammorley-short/gsc), modernized from Python 2 / NetworkX 1.x to Python 3.10+ / NetworkX 3.x, and wrapped in a 3-tier Largest Processing Time (LPT) multiprocessing pipeline to enumerate and verify all 3,132 local Clifford (LC) equivalence classes for $n=10$ qubits.
 
