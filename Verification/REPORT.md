@@ -1,119 +1,217 @@
-# Verification Report: n = 10 LC-Orbit Dataset
+# Verification of the n = 10 LC-orbit dataset
 
-**Dataset:** `Orbital Search/results/parallel/orbit_<id>.json`: 3132 files, class ids 587–3718.
-**Archive copy:** the orbit files in `orb_search_results.tar.gz` (`results_c5/parallel` and `results_c5/serial`) were compared file by file with these. They are identical except for the stored `"hash"` field, which the verification does not use, so the results below apply to them as well.
-**Verdict: PASS.** Every test passed; no class failed.
+This folder checks the n = 10 LC-orbit dataset without using gsc. It proves three claims:
 
----
+1. **Completeness:** every connected 10-vertex graph class appears exactly once.
+2. **Orbit correctness:** each orbit file is exactly one LC orbit, and it is the orbit the class table names.
+3. **Mapping correctness:** looking up any connected 10-vertex graph returns its LC orbit.
 
-## 1. Summary
-
-| Claim | Tests | Result |
-|---|---|---|
-| **1. Completeness:** every connected 10-vertex graph class appears exactly once | A1, A2, A3 | **PASS** |
-| **2. Orbit correctness:** each file is exactly one LC orbit, and it is the orbit the table says | C1, C2, C3, C4 | **PASS** (3132 / 3132 files) |
-| **3. Mapping correctness:** looking up any 10-vertex connected graph returns its LC orbit | follows from 1 + 2; B1, B2, B3 as sampled evidence | **PASS** |
-| The checking code itself works | P1–P4 self-tests, P5 fault injection | **PASS** |
+The results are in `REPORT.md`. This file explains how to run the code. It also covers `lookup.py`, which tells you which class (orbit file) a given graph state belongs to.
 
 ---
 
-## 2. Method
+## 1. Folder contents
 
-- **Independent of gsc:** the code that made the dataset (gsc) is never imported, and its stored `"hash"` field is never used.
-- **LC operation:** written from scratch with bitmasks. At vertex v, every pair of v's neighbours has its edge toggled.
-- **Canonical key:** every graph gets a 45-bit integer from igraph (BLISS). Two graphs have the same key exactly when they are isomorphic.
-- **Code:** `verify.py` (commands), `vlib.py` (functions) and `lookup.py` (class of a given graph state). See `README_Verification.md` for how to run them.
-- **Link direction:** in the orbit files, a link's vertex group can refer to either end of the link. This is how gsc saves its data, so a link is accepted if it is valid in either direction.
-
----
-
-## 3. Self-tests (P1–P4): all PASS
-
-| Test | What it checks | Samples | Result |
-|---|---|---|---|
-| P1 | Relabelling a graph does not change its key | 100,000 random graphs | PASS (0 errors) |
-| P2 | LC is correct: path 0-1-2-3 at vertex 1 gives the paw, LC twice gives the original graph, and it matches a networkx version | 10,000 random graphs | PASS (0 errors) |
-| P3 | Full test suite on a hand-built 4-vertex dataset passes, and three planted errors are caught | 2 toy orbits | PASS |
-| P4 | Key equality agrees with networkx's isomorphism test | 100,000 graph pairs | PASS (0 disagreements) |
-
----
-
-## 4. Completeness (A1–A3): all PASS
-
-| Test | What it checks | Result |
-|---|---|---|
-| A1 | Every stored graph has vertices 0–9, no loops or repeated edges, and is connected | PASS: 11,716,571 graphs, 0 bad |
-| A2 | The number of labelled graphs covered, Σ 10!/\|Aut\|, equals the number of connected labelled 10-vertex graphs, c₁₀ | PASS: 34,496,488,594,816 = c₁₀ exactly |
-| A3 | No graph class appears twice anywhere in the dataset | PASS: 0 duplicates |
-| — | Total graph count | 11,716,571, matches the table |
-
-**Why this proves Claim 1:**
-- Every stored graph is a valid connected graph (A1).
-- No class is stored twice (A3).
-- The labelled count is exactly right (A2).
-
-So no class can be missing, and every class appears exactly once.
-
----
-
-## 5. Orbit correctness (C1–C4): 3132 / 3132 files PASS
-
-| Test | What it checks | Result |
-|---|---|---|
-| C1 | The file is valid JSON, its node count matches the table, and there are no duplicates inside the file | PASS (all files) |
-| C2 | The file's first node (node 0) is the table's representative for that class | PASS (all files) |
-| C3 | **Closure:** applying LC to any node at any vertex gives a graph already in the file. **Reachability:** every node can be reached from node 0 by LC steps | PASS: 0 violations, 0 unreached nodes |
-| C4 | Every stored link is a real LC step | PASS: 0 bad links out of 54,479,434 |
-
-**Why this proves Claim 2:**
-- Closure and reachability together mean the file contains exactly the LC orbit of node 0.
-- C2 shows that node 0 is the table's class.
-
----
-
-## 6. Mapping (B1–B3): all PASS
-
-**Why it is proved:** completeness puts every graph in exactly one file, and that file is its LC orbit. So looking a graph up by its key always returns the right orbit.
-
-The sampled checks below confirm this in practice.
-
-| Test | What it checks | Samples | Result |
-|---|---|---|---|
-| B1 | A relabelled stored graph is found in its own orbit | 200,000 | PASS (all) |
-| B2 | A graph after a random LC walk of 1–50 steps (then relabelled) is still found in the same orbit | 100,000 | PASS (all) |
-| B3 | Brand-new random connected graphs (not taken from the dataset) are all found, and following the file's links leads back to node 0 | 20,000 | PASS (all found, all paths work) |
-
-**Lookup tool.** `lookup.py` returns the class of any 10-qubit graph state in two independent ways:
-- `index`: binary search of the graph's key among all stored keys.
-- `search`: explore the graph's LC orbit until a table representative is reached. This method does not use the stored orbits.
-
-On 300 test graphs both methods agreed every time: 150 random connected graphs, and 150 table representatives after random LC walks and relabelling. Every LC certificate printed by `--path` was replayed and reached the representative exactly.
-
----
-
-## 7. Fault injection (P5): every planted error was caught
-
-Errors were planted in **copies** of six orbit files (`faultlab/`) and in copies of the saved key arrays. The original files were never changed.
-
-| # | Planted error | Caught by |
-|---|---|---|
-| 1 | Delete a node | C1, C3 |
-| 2 | Duplicate a node | C1, A3 |
-| 3 | Replace a node with a disconnected graph | A1, C3 |
-| 4 | Copy a key from another orbit | A3 |
-| 5 | Flip one edge in a stored graph | C3, C4 |
-| 6 | Corrupt a link's vertex, or its target | C4 |
-| 7 | Relabel every graph (a harmless change) | correctly **not** flagged |
-| 8 | Replace LC with "do nothing" | C3, C4 |
-
----
-
-## 8. Run details
-
-| Item | Value |
+| File | Purpose |
 |---|---|
-| Main run time | about 42 min on 2 worker processes (full pipeline about 50 min) |
-| Software | Python 3.13.3, igraph 1.0.0, numpy 2.5.5, networkx 3.7 |
-| Random seeds | fixed and recorded in `global_summary.json` |
-| Per-class results | `per_class.csv` (one row per class) |
-| All numbers | `global_summary.json` |
+| `verify.py` | Command-line tool that runs all tests (see section 4) |
+| `vlib.py` | Library: LC operation, canonical key, per-file checks |
+| `lookup.py` | Finds the class (orbit file) of a given graph state (see section 5) |
+| `test_vlib.py` | Quick unit tests |
+| `REPORT.md` | Results of the full verification |
+
+## 2. One-time setup
+
+You need Python 3.11 or newer and three packages: `numpy`, `networkx` and `igraph`.
+
+```powershell
+cd Verification
+py -3.13 -m venv .venv
+.venv\Scripts\python.exe -m pip install numpy networkx igraph
+```
+
+On Linux or macOS:
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install numpy networkx igraph
+```
+
+The commands below use `python` for short. Use the environment's interpreter, for example `.venv\Scripts\python.exe` on Windows or `.venv/bin/python` on Linux/macOS.
+
+## 3. Input data and where to point the code
+
+The code reads two inputs. It never changes them.
+
+| Input | Default location (relative to this folder) |
+|---|---|
+| Class table `entanglement10.txt` | `../Orbital Search/entanglement10.txt` |
+| Folder with `orbit_587.json` … `orbit_3718.json` | `../Orbital Search/results/parallel` |
+
+**To use other locations, edit lines 42–43 of `verify.py`:**
+
+```python
+TABLE_PATH = "../Orbital Search/entanglement10.txt"
+RESULTS_PATH = "../Orbital Search/results/parallel"
+```
+
+Relative paths are taken relative to this folder. Absolute paths also work. `lookup.py` reads the same two lines, so this is the only place to edit.
+
+**Example: data from the archive `orb_search_results.tar.gz`**
+
+```bash
+tar -xzf orb_search_results.tar.gz        # creates results_c5/parallel and results_c5/serial
+```
+
+If the archive is extracted next to this folder, set:
+
+```python
+RESULTS_PATH = "../results_c5/parallel"
+```
+
+The `parallel/` and `serial/` folders of the archive hold the same orbit files, so either one can be used.
+
+**Without editing the file:** you can set the environment variables `VERIFY_TABLE` and `VERIFY_RESULTS`. They take priority over lines 42–43.
+
+```powershell
+$env:VERIFY_RESULTS = "C:\data\results_c5\parallel"     # PowerShell
+```
+```bash
+export VERIFY_RESULTS=/data/results_c5/parallel         # bash
+```
+
+The results folder may contain other files, such as logs or timing CSVs, and subfolders. They are ignored. Only `orbit_<id>.json` files directly inside the folder are read. All 3132 of them must be present.
+
+## 4. Running the verification
+
+Run every command from inside this folder, in this order.
+
+| Step | Command | What it does | Time* |
+|---|---|---|---|
+| 0 | `python -m unittest test_vlib` | Unit tests | ~10 s |
+| 1 | `python verify.py selftest` | Self-tests P1–P4. Step 4 refuses to start unless these pass | ~1.5 min |
+| 2 | `python verify.py p5` | Fault injection on copied files in `faultlab/` | ~1 min |
+| 3 | `python verify.py bench` | Times two classes and estimates the full run | ~15 s |
+| 4 | `python verify.py run --workers 2` | **Main check (C1–C4) of all 3132 orbit files** | ~45 min |
+| 5 | `python verify.py global` | Completeness checks A1–A3; writes `per_class.csv` and the lookup index | ~1 min |
+| 6 | `python verify.py p5array` | Fault injection on the saved key arrays (needs step 5) | ~10 s |
+| 7 | `python verify.py sampled` | Sampled mapping tests B1–B3 (needs step 5) | ~5 min |
+
+\*Measured on a laptop with 2 worker processes.
+
+**Notes**
+- **Resuming:** step 4 can be stopped and restarted. Classes already checked are skipped. To start from scratch, delete `results.jsonl` and `cache/`.
+- **Workers:** `--workers` sets the number of processes. More workers run faster but use more memory, roughly 0.5 GB each.
+- **Logging:** to keep a log, append `> run.log 2>&1` to a command. On Windows, follow it with `Get-Content run.log -Tail 5 -Wait`.
+- **Sample sizes:** step 7 accepts `--b1`, `--b2` and `--b3` (defaults 200000, 100000, 20000).
+- **Optional:** `python verify.py autskip` shows that skipping symmetric vertices gives identical results.
+
+### What each test checks
+
+| Test | Checks |
+|---|---|
+| P1–P4 | The checking code itself: key invariance, LC correctness, a hand-built 4-vertex dataset, agreement with networkx isomorphism |
+| P5 | Planted errors in copies of the data are detected |
+| A1 | Every stored graph has vertices 0–9, no loops or repeated edges, and is connected |
+| A2 | Σ 10!/\|Aut\| over all stored graphs equals the number of connected labelled 10-vertex graphs |
+| A3 | No graph class is stored twice anywhere |
+| C1 | Valid JSON, node count matches the table, no duplicates inside a file |
+| C2 | Node 0 of each file is the table's representative |
+| C3 | LC applied to any stored graph stays in the file (closure), and every node is reachable from node 0 |
+| C4 | Every stored link is a real LC step |
+| B1–B3 | Relabelled graphs, LC-walked graphs and new random graphs are all found in the correct orbit |
+
+## 5. Looking up a graph state: `lookup.py`
+
+Given a 10-qubit graph state (that is, its graph), `lookup.py` reports:
+- which entanglement class (LC orbit) it belongs to;
+- which orbit file holds it, and its node id in that file;
+- the qubit relabelling that maps the input onto that stored node.
+
+### Input formats
+
+| Option | Example |
+|---|---|
+| `--edges` | `python lookup.py --edges "0-1 1-2 2-3 3-4 4-5 5-6 6-7 7-8 8-9"` |
+| `--graph6` | `python lookup.py --graph6 "IhCGGC@?G"` |
+| `--file` (edge list) | a text file with one edge per line, `u v` or `u-v` |
+| `--file` (adjacency matrix) | a text file with 10 rows of 10 zeros/ones (the matrix Γ of the graph state) |
+| `--file` (JSON) | `[[0,1],[1,2],...]`, or `{"edges": [[0,1,1], ...]}` as in the orbit files |
+| `--random K` | K random connected graphs, as a demonstration |
+
+Vertices are numbered 0–9. Add `--one-based` if they are numbered 1–10.
+
+### How it finds the class
+
+| `--method` | How it works | Needs |
+|---|---|---|
+| `index` | Computes the canonical key and binary-searches it among all 11,716,571 stored keys | `cache/` from steps 4–5 |
+| `search` | Explores the input's LC orbit until it reaches a class representative from the table | Only the table and orbit files |
+| `auto` (default) | `index` if the cache exists, otherwise `search` | — |
+
+The two methods are independent: `index` relies on the dataset, while `search` relies only on the definition of LC and the table. On 300 test graphs both gave the same class every time. `search` takes up to about 10 s for the largest orbits.
+
+Add `--path` to also print an **LC certificate**: a sequence of qubits to apply LC to, followed by a relabelling, that turns the input into the class representative exactly.
+
+### Example
+
+```
+> python lookup.py --graph6 "IhCGGC@?W" --path
+input graph      : 0-1 1-2 2-3 3-4 4-5 5-6 6-7 7-8 7-9 8-9
+graph6           : IhCGGC@?W
+canonical key    : ...
+class (LC orbit) : 692   (method: search)
+orbit size       : 1246 graphs
+orbit file       : .../orbit_692.json
+stored as node   : 4   edges: 0-9 1-7 1-8 2-3 2-4 3-5 4-6 5-7 6-9 7-8
+qubit relabelling: ...
+LC sequence      : LC at qubits [8] (in order), then relabel ... -> class representative (node 0)
+```
+
+A disconnected input is reported with its components, since the dataset holds connected graphs only. A disconnected graph state is the product of its components' states.
+
+### From Python
+
+```python
+import lookup as L, vlib as V
+adj = V.adj_from_edges([(0, 1), (1, 2), (2, 3), (3, 4), (4, 5), (5, 6), (6, 7), (7, 8), (8, 9)], 10)
+res = L.lookup(adj, method="search", want_path=True)
+print(res["class_id"], res["node_id"], res["lc_sequence"])
+```
+
+## 6. Main functions
+
+| Function | File | Purpose |
+|---|---|---|
+| `lc(adj, v)` | `vlib.py` | Local complementation at vertex v |
+| `key_of(adj, P)` | `vlib.py` | Canonical key: equal for two graphs exactly when they are isomorphic |
+| `key_aut(adj, P)` | `vlib.py` | Canonical key and \|Aut\| |
+| `is_connected(adj, N)` | `vlib.py` | Connectivity test |
+| `check_orbit(raw, cid, size, rep_edges, P)` | `vlib.py` | All per-file checks (A1 per node, C1–C4) on one orbit file |
+| `a2_sum(...)`, `a3_duplicates(...)` | `vlib.py` | Completeness checks A2 and A3 |
+| `parse_table(path)` | `vlib.py` | Reads `entanglement10.txt` |
+| `lookup(adj, method, want_path)` | `lookup.py` | Class of a graph state |
+
+A graph is stored as a tuple of 10 integers: bit u of `adj[v]` is set if edge v–u exists.
+
+**Example: check one orbit file by hand**
+
+```python
+import vlib as V, verify as vf
+T = V.parse_table(vf.TABLE); P = V.Params(10)
+raw = (vf.PAR / "orbit_600.json").read_bytes()
+row, keys, auts, ext = V.check_orbit(raw, 600, T[600]["size"], T[600]["rep_edges"], P)
+print(row["verdict"], row)
+```
+
+## 7. Output files
+
+| File | Contents |
+|---|---|
+| `REPORT.md` | Summary of all results |
+| `per_class.csv` | One row per class: sizes, check counts, PASS/FAIL, first failure witness, SHA-256 of the input file |
+| `global_summary.json` | All numbers from every test, seeds, software versions, input paths |
+| `results.jsonl` | Raw per-class results (used for resuming step 4) |
+| `cache/` | Per-class key and \|Aut\| arrays, and the lookup index `global_sorted_*.npy` |
+| `faultlab/` | Copies of 6 orbit files and their tampered versions |
+| `run.log` | Log of the full run |
