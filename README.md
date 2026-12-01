@@ -66,6 +66,10 @@ Correctness and completeness are enforced at three levels inside main.py:
 2. **Post-Export JSON Validation & Atomic Writes (is_orbit_complete + os.replace):** Each orbit is exported to a hidden temp file (.`orbit_<id>_tmp.json`), reloaded from disk, and checked by `is_orbit_complete()` to confirm valid JSON, presence of both "nodes" and "links" keys, and exact `len(data["nodes"]) == expected_size`. Only verified files are atomically renamed to `orbit_<id>.json`.  
 3. **Cross-Mode Validation (`MODE = "compare"` in main):** Asserts that serial and parallel execution produce identical sorted (`class_id`, `expected_size`) tuples across all processed classes.
 
+## Independent Verification of the Dataset
+
+The `Verification_Submission/` folder contains an independent check of the full $n=10$ dataset (completeness, orbit correctness and state-to-orbit mapping) that does not use gsc, plus `lookup.py`, which returns the entanglement class of any 10-qubit graph state. Setup, input paths, commands and results are described in [`Verification_Submission/README_Verification.md`](Verification_Submission/README_Verification.md); the results are summarised in `Verification_Submission/REPORT.md`.
+
 ## Output & Dataset Structure
 
 * **Per-Class Orbit Files:** `<RESULTS_DIR>/<mode>/orbit_<class_id>.json` 
