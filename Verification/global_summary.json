@@ -1,0 +1,944 @@
+{
+  "P": {
+    "inputs": "PASS",
+    "ignored": {
+      "table": "C:\\Users\\adas24\\OneDrive - North Carolina State University\\Coursework Fall'26\\QCN\\QCN_Project\\Orbital Search\\entanglement10.txt",
+      "results": "C:\\Users\\adas24\\OneDrive - North Carolina State University\\Coursework Fall'26\\QCN\\QCN_Project\\Orbital Search\\results\\parallel",
+      "other_entries": [
+        "tmpap1mjdr4",
+        "tmpvpqtwv9_"
+      ]
+    },
+    "P2": {
+      "test": "P2",
+      "seed": 102,
+      "samples": 10000,
+      "path_to_paw": true,
+      "involution_failures": 0,
+      "degle1_failures": 0,
+      "networkx_mismatches": 0,
+      "result": "PASS",
+      "seconds": 8.4
+    },
+    "P3": {
+      "test": "P3",
+      "c4": 38,
+      "checks": {
+        "c4==38": true,
+        "orbit sizes 2,4": true,
+        "baseline all PASS": true,
+        "drop diamond -> C3 FAIL": true,
+        "duplicate node -> A3 FAIL": true,
+        "disconnected node -> A1 FAIL": true
+      },
+      "baseline": {
+        "A1": "PASS",
+        "A2": "PASS",
+        "A2_sum": 38,
+        "A3": "PASS",
+        "A3_dups": 0,
+        "C": {
+          "1": {
+            "verdict": "PASS",
+            "nodes": 2,
+            "closure_violations": 0,
+            "unreached": 0,
+            "link_fails": 0,
+            "c1_dups": 0,
+            "rep_ok": true
+          },
+          "2": {
+            "verdict": "PASS",
+            "nodes": 4,
+            "closure_violations": 0,
+            "unreached": 0,
+            "link_fails": 0,
+            "c1_dups": 0,
+            "rep_ok": true
+          }
+        }
+      },
+      "drop_diamond": {
+        "A1": "PASS",
+        "A2": "FAIL",
+        "A2_sum": 32,
+        "A3": "PASS",
+        "A3_dups": 0,
+        "C": {
+          "1": {
+            "verdict": "PASS",
+            "nodes": 2,
+            "closure_violations": 0,
+            "unreached": 0,
+            "link_fails": 0,
+            "c1_dups": 0,
+            "rep_ok": true
+          },
+          "2": {
+            "verdict": "FAIL",
+            "nodes": 3,
+            "closure_violations": 5,
+            "unreached": 1,
+            "link_fails": 0,
+            "c1_dups": 0,
+            "rep_ok": true
+          }
+        }
+      },
+      "duplicate_node": {
+        "A1": "PASS",
+        "A2": "FAIL",
+        "A2_sum": 50,
+        "A3": "FAIL",
+        "A3_dups": 1,
+        "C": {
+          "1": {
+            "verdict": "PASS",
+            "nodes": 2,
+            "closure_violations": 0,
+            "unreached": 0,
+            "link_fails": 0,
+            "c1_dups": 0,
+            "rep_ok": true
+          },
+          "2": {
+            "verdict": "FAIL",
+            "nodes": 5,
+            "closure_violations": 0,
+            "unreached": 1,
+            "link_fails": 0,
+            "c1_dups": 1,
+            "rep_ok": true
+          }
+        }
+      },
+      "disconnected_node": {
+        "A1": "FAIL",
+        "A2": "FAIL",
+        "A2_sum": 40,
+        "A3": "PASS",
+        "A3_dups": 0,
+        "C": {
+          "1": {
+            "verdict": "FAIL",
+            "nodes": 2,
+            "closure_violations": 1,
+            "unreached": 1,
+            "link_fails": 1,
+            "c1_dups": 0,
+            "rep_ok": true
+          },
+          "2": {
+            "verdict": "PASS",
+            "nodes": 4,
+            "closure_violations": 0,
+            "unreached": 0,
+            "link_fails": 0,
+            "c1_dups": 0,
+            "rep_ok": true
+          }
+        }
+      },
+      "result": "PASS",
+      "seconds": 0.0
+    },
+    "P1": {
+      "test": "P1",
+      "samples": 100000,
+      "seed": 101,
+      "invariance_failures": 0,
+      "roundtrip_failures": 0,
+      "range_failures": 0,
+      "witness": null,
+      "result": "PASS",
+      "seconds": 15.5
+    },
+    "P4": {
+      "test": "P4",
+      "pairs": 100000,
+      "seed": 104,
+      "disagreements": 0,
+      "witnesses": [],
+      "permuted_copies": 50000,
+      "swap_negatives": 36607,
+      "random_negatives": 13393,
+      "vf2_isomorphic": 61053,
+      "key_equal": 61053,
+      "result": "PASS",
+      "seconds": 52.7
+    },
+    "all_pass": true
+  },
+  "versions": {
+    "python": "3.13.3 (tags/v3.13.3:6280bb5, Apr  8 2025, 14:47:33) [MSC v.1943 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26100-SP0",
+    "igraph": "1.0.0",
+    "numpy": "2.5.5",
+    "networkx": "3.7",
+    "canonical_form": "igraph/BLISS canonical_permutation(sh='fl'), upper triangle packed row-major into 45 bits",
+    "table": "C:\\Users\\adas24\\OneDrive - North Carolina State University\\Coursework Fall'26\\QCN\\QCN_Project\\Orbital Search\\entanglement10.txt",
+    "results": "C:\\Users\\adas24\\OneDrive - North Carolina State University\\Coursework Fall'26\\QCN\\QCN_Project\\Orbital Search\\results\\parallel"
+  },
+  "P5": {
+    "file_level": {
+      "classes": [
+        587,
+        600,
+        700,
+        635,
+        692,
+        1357
+      ],
+      "baseline": {
+        "587": {
+          "verdict": "PASS",
+          "nodes": 2,
+          "aut1_nodes": 0
+        },
+        "600": {
+          "verdict": "PASS",
+          "nodes": 16,
+          "aut1_nodes": 0
+        },
+        "700": {
+          "verdict": "PASS",
+          "nodes": 66,
+          "aut1_nodes": 0
+        },
+        "635": {
+          "verdict": "PASS",
+          "nodes": 328,
+          "aut1_nodes": 0
+        },
+        "692": {
+          "verdict": "PASS",
+          "nodes": 1246,
+          "aut1_nodes": 156
+        },
+        "1357": {
+          "verdict": "PASS",
+          "nodes": 8404,
+          "aut1_nodes": 2448
+        }
+      },
+      "seed": 105,
+      "faults": [
+        {
+          "id": "F1",
+          "fault": "delete node 5 and its links",
+          "level": "file",
+          "class_id": 600,
+          "expected": "C3 FAIL (+ C1 count)",
+          "caught_by": [
+            "C1",
+            "C3_closure"
+          ],
+          "detail": {
+            "verdict": "FAIL",
+            "nodes": 15,
+            "A1_node_failures": 0,
+            "C1": "FAIL",
+            "C1_within_file_dups": 0,
+            "C1_count_ok": false,
+            "C2": "PASS",
+            "C3_closure": "FAIL",
+            "closure_violations": 8,
+            "C3_reachability": "PASS",
+            "unreached": 0,
+            "C4": "PASS",
+            "link_fails": 0,
+            "link_fail_kinds": {},
+            "components": 1,
+            "first_witness": "{\"test\": \"C1\", \"class_id\": 600, \"error\": \"node count 15 != table |C_i| 16\"}"
+          },
+          "assertion": "PASS",
+          "sampled_walks": {
+            "walks": 10000,
+            "seed": 106,
+            "detected": 243,
+            "rate": 0.0243
+          }
+        },
+        {
+          "id": "F2",
+          "fault": "duplicate node 3 under a new id",
+          "level": "file",
+          "class_id": 600,
+          "expected": "C1 within-file distinctness FAIL",
+          "caught_by": [
+            "C1",
+            "C3_reachability",
+            "C4"
+          ],
+          "detail": {
+            "verdict": "FAIL",
+            "nodes": 17,
+            "A1_node_failures": 0,
+            "C1": "FAIL",
+            "C1_within_file_dups": 1,
+            "C1_count_ok": false,
+            "C2": "PASS",
+            "C3_closure": "PASS",
+            "closure_violations": 0,
+            "C3_reachability": "FAIL",
+            "unreached": 1,
+            "C4": "FAIL",
+            "link_fails": 0,
+            "link_fail_kinds": {},
+            "components": 2,
+            "first_witness": "{\"test\": \"C1\", \"class_id\": 600, \"error\": \"node count 17 != table |C_i| 16\"}"
+          },
+          "assertion": "PASS"
+        },
+        {
+          "id": "F3",
+          "fault": "replace |Aut|=1 node 1 by disconnected |Aut|=1 graph",
+          "level": "file",
+          "class_id": 1357,
+          "expected": "A1 FAIL and C3 FAIL",
+          "caught_by": [
+            "A1",
+            "C3_closure",
+            "C3_reachability",
+            "C4"
+          ],
+          "detail": {
+            "verdict": "FAIL",
+            "nodes": 8404,
+            "A1_node_failures": 1,
+            "C1": "PASS",
+            "C1_within_file_dups": 0,
+            "C1_count_ok": true,
+            "C2": "PASS",
+            "C3_closure": "FAIL",
+            "closure_violations": 18,
+            "C3_reachability": "FAIL",
+            "unreached": 1,
+            "C4": "FAIL",
+            "link_fails": 9,
+            "link_fail_kinds": {
+              "wrong_target": 9
+            },
+            "components": 1,
+            "first_witness": "{\"test\": \"A1\", \"class_id\": 1357, \"node_id\": 1, \"reason\": \"disconnected (graph connectivity)\"}"
+          },
+          "assertion": "PASS",
+          "disconnected_graph": [
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              5
+            ],
+            [
+              0,
+              8
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              6
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              2,
+              7
+            ],
+            [
+              2,
+              8
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              4,
+              7
+            ],
+            [
+              5,
+              7
+            ],
+            [
+              6,
+              8
+            ],
+            [
+              7,
+              8
+            ]
+          ],
+          "search_tries": 2,
+          "sampled_walks": {
+            "walks": 10000,
+            "seed": 107,
+            "detected": 2,
+            "rate": 0.0002
+          }
+        },
+        {
+          "id": "F5",
+          "fault": "flip edge (9,5) in node 7",
+          "level": "file",
+          "class_id": 700,
+          "expected": "FAIL (some test)",
+          "caught_by": [
+            "C3_closure",
+            "C3_reachability",
+            "C4"
+          ],
+          "detail": {
+            "verdict": "FAIL",
+            "nodes": 66,
+            "A1_node_failures": 0,
+            "C1": "PASS",
+            "C1_within_file_dups": 0,
+            "C1_count_ok": true,
+            "C2": "PASS",
+            "C3_closure": "FAIL",
+            "closure_violations": 19,
+            "C3_reachability": "FAIL",
+            "unreached": 1,
+            "C4": "FAIL",
+            "link_fails": 5,
+            "link_fail_kinds": {
+              "wrong_target": 5
+            },
+            "components": 1,
+            "first_witness": "{\"test\": \"C3\", \"class_id\": 700, \"error\": \"LC result not in file (closure)\", \"node_id\": 5, \"u\": 6, \"result_key\": 34523765096704}"
+          },
+          "assertion": "PASS"
+        },
+        {
+          "id": "F6a",
+          "fault": "link 0: vertex group [[7]] -> [[0]]",
+          "level": "file",
+          "class_id": 600,
+          "expected": "C4 FAIL",
+          "caught_by": [
+            "C4"
+          ],
+          "detail": {
+            "verdict": "FAIL",
+            "nodes": 16,
+            "A1_node_failures": 0,
+            "C1": "PASS",
+            "C1_within_file_dups": 0,
+            "C1_count_ok": true,
+            "C2": "PASS",
+            "C3_closure": "PASS",
+            "closure_violations": 0,
+            "C3_reachability": "PASS",
+            "unreached": 0,
+            "C4": "FAIL",
+            "link_fails": 1,
+            "link_fail_kinds": {
+              "wrong_vertex": 1
+            },
+            "components": 1,
+            "first_witness": "{\"test\": \"C4\", \"class_id\": 600, \"error\": \"wrong_vertex\", \"link_index\": 0, \"source\": 0, \"target\": 1, \"group\": [0], \"working_vertices_forward\": [7], \"working_vertices_reverse\": [4, 7]}"
+          },
+          "assertion": "PASS"
+        },
+        {
+          "id": "F6b",
+          "fault": "link 0: target 1 -> 2",
+          "level": "file",
+          "class_id": 600,
+          "expected": "C4 FAIL",
+          "caught_by": [
+            "C4"
+          ],
+          "detail": {
+            "verdict": "FAIL",
+            "nodes": 16,
+            "A1_node_failures": 0,
+            "C1": "PASS",
+            "C1_within_file_dups": 0,
+            "C1_count_ok": true,
+            "C2": "PASS",
+            "C3_closure": "PASS",
+            "closure_violations": 0,
+            "C3_reachability": "PASS",
+            "unreached": 0,
+            "C4": "FAIL",
+            "link_fails": 1,
+            "link_fail_kinds": {
+              "wrong_vertex": 1
+            },
+            "components": 1,
+            "first_witness": "{\"test\": \"C4\", \"class_id\": 600, \"error\": \"wrong_vertex\", \"link_index\": 0, \"source\": 0, \"target\": 2, \"group\": [7], \"working_vertices_forward\": [8], \"working_vertices_reverse\": [5, 6, 8]}"
+          },
+          "assertion": "PASS"
+        },
+        {
+          "id": "F7",
+          "fault": "randomly relabel every stored node (negative control)",
+          "level": "file",
+          "class_id": 600,
+          "expected": "everything PASS",
+          "caught_by": [],
+          "detail": {
+            "verdict": "PASS",
+            "nodes": 16,
+            "A1_node_failures": 0,
+            "C1": "PASS",
+            "C1_within_file_dups": 0,
+            "C1_count_ok": true,
+            "C2": "PASS",
+            "C3_closure": "PASS",
+            "closure_violations": 0,
+            "C3_reachability": "PASS",
+            "unreached": 0,
+            "C4": "PASS",
+            "link_fails": 0,
+            "link_fail_kinds": {},
+            "components": 1,
+            "first_witness": ""
+          },
+          "assertion": "PASS"
+        },
+        {
+          "id": "F7",
+          "fault": "randomly relabel every stored node (negative control)",
+          "level": "file",
+          "class_id": 692,
+          "expected": "everything PASS",
+          "caught_by": [],
+          "detail": {
+            "verdict": "PASS",
+            "nodes": 1246,
+            "A1_node_failures": 0,
+            "C1": "PASS",
+            "C1_within_file_dups": 0,
+            "C1_count_ok": true,
+            "C2": "PASS",
+            "C3_closure": "PASS",
+            "closure_violations": 0,
+            "C3_reachability": "PASS",
+            "unreached": 0,
+            "C4": "PASS",
+            "link_fails": 0,
+            "link_fail_kinds": {},
+            "components": 1,
+            "first_witness": ""
+          },
+          "assertion": "PASS"
+        },
+        {
+          "id": "F8",
+          "fault": "LC routine replaced by identity",
+          "level": "code",
+          "class_id": 587,
+          "expected": "C3 reachability FAIL and C4 FAIL (closure passes trivially)",
+          "caught_by": [
+            "C3_reachability",
+            "C4"
+          ],
+          "detail": {
+            "verdict": "FAIL",
+            "nodes": 2,
+            "A1_node_failures": 0,
+            "C1": "PASS",
+            "C1_within_file_dups": 0,
+            "C1_count_ok": true,
+            "C2": "PASS",
+            "C3_closure": "PASS",
+            "closure_violations": 0,
+            "C3_reachability": "FAIL",
+            "unreached": 1,
+            "C4": "FAIL",
+            "link_fails": 1,
+            "link_fail_kinds": {
+              "wrong_target": 1
+            },
+            "components": 1,
+            "first_witness": "{\"test\": \"C3\", \"class_id\": 587, \"error\": \"orbit reachability: nodes not reached from node 0 by BFS\", \"unreached_count\": 1, \"unreached_ids\": [1]}"
+          },
+          "assertion": "PASS"
+        },
+        {
+          "id": "F8",
+          "fault": "LC routine replaced by identity",
+          "level": "code",
+          "class_id": 600,
+          "expected": "C3 reachability FAIL and C4 FAIL (closure passes trivially)",
+          "caught_by": [
+            "C3_reachability",
+            "C4"
+          ],
+          "detail": {
+            "verdict": "FAIL",
+            "nodes": 16,
+            "A1_node_failures": 0,
+            "C1": "PASS",
+            "C1_within_file_dups": 0,
+            "C1_count_ok": true,
+            "C2": "PASS",
+            "C3_closure": "PASS",
+            "closure_violations": 0,
+            "C3_reachability": "FAIL",
+            "unreached": 15,
+            "C4": "FAIL",
+            "link_fails": 24,
+            "link_fail_kinds": {
+              "wrong_target": 24
+            },
+            "components": 1,
+            "first_witness": "{\"test\": \"C3\", \"class_id\": 600, \"error\": \"orbit reachability: nodes not reached from node 0 by BFS\", \"unreached_count\": 15, \"unreached_ids\": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]}"
+          },
+          "assertion": "PASS"
+        },
+        {
+          "id": "F8",
+          "fault": "LC routine replaced by identity",
+          "level": "code",
+          "class_id": 700,
+          "expected": "C3 reachability FAIL and C4 FAIL (closure passes trivially)",
+          "caught_by": [
+            "C3_reachability",
+            "C4"
+          ],
+          "detail": {
+            "verdict": "FAIL",
+            "nodes": 66,
+            "A1_node_failures": 0,
+            "C1": "PASS",
+            "C1_within_file_dups": 0,
+            "C1_count_ok": true,
+            "C2": "PASS",
+            "C3_closure": "PASS",
+            "closure_violations": 0,
+            "C3_reachability": "FAIL",
+            "unreached": 65,
+            "C4": "FAIL",
+            "link_fails": 159,
+            "link_fail_kinds": {
+              "wrong_target": 159
+            },
+            "components": 1,
+            "first_witness": "{\"test\": \"C3\", \"class_id\": 700, \"error\": \"orbit reachability: nodes not reached from node 0 by BFS\", \"unreached_count\": 65, \"unreached_ids\": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]}"
+          },
+          "assertion": "PASS"
+        },
+        {
+          "id": "F8",
+          "fault": "LC routine replaced by identity",
+          "level": "code",
+          "class_id": 635,
+          "expected": "C3 reachability FAIL and C4 FAIL (closure passes trivially)",
+          "caught_by": [
+            "C3_reachability",
+            "C4"
+          ],
+          "detail": {
+            "verdict": "FAIL",
+            "nodes": 328,
+            "A1_node_failures": 0,
+            "C1": "PASS",
+            "C1_within_file_dups": 0,
+            "C1_count_ok": true,
+            "C2": "PASS",
+            "C3_closure": "PASS",
+            "closure_violations": 0,
+            "C3_reachability": "FAIL",
+            "unreached": 327,
+            "C4": "FAIL",
+            "link_fails": 984,
+            "link_fail_kinds": {
+              "wrong_target": 984
+            },
+            "components": 1,
+            "first_witness": "{\"test\": \"C3\", \"class_id\": 635, \"error\": \"orbit reachability: nodes not reached from node 0 by BFS\", \"unreached_count\": 327, \"unreached_ids\": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]}"
+          },
+          "assertion": "PASS"
+        },
+        {
+          "id": "F8",
+          "fault": "LC routine replaced by identity",
+          "level": "code",
+          "class_id": 692,
+          "expected": "C3 reachability FAIL and C4 FAIL (closure passes trivially)",
+          "caught_by": [
+            "C3_reachability",
+            "C4"
+          ],
+          "detail": {
+            "verdict": "FAIL",
+            "nodes": 1246,
+            "A1_node_failures": 0,
+            "C1": "PASS",
+            "C1_within_file_dups": 0,
+            "C1_count_ok": true,
+            "C2": "PASS",
+            "C3_closure": "PASS",
+            "closure_violations": 0,
+            "C3_reachability": "FAIL",
+            "unreached": 1245,
+            "C4": "FAIL",
+            "link_fails": 4896,
+            "link_fail_kinds": {
+              "wrong_target": 4896
+            },
+            "components": 1,
+            "first_witness": "{\"test\": \"C3\", \"class_id\": 692, \"error\": \"orbit reachability: nodes not reached from node 0 by BFS\", \"unreached_count\": 1245, \"unreached_ids\": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]}"
+          },
+          "assertion": "PASS"
+        },
+        {
+          "id": "F8",
+          "fault": "LC routine replaced by identity",
+          "level": "code",
+          "class_id": 1357,
+          "expected": "C3 reachability FAIL and C4 FAIL (closure passes trivially)",
+          "caught_by": [
+            "C3_reachability",
+            "C4"
+          ],
+          "detail": {
+            "verdict": "FAIL",
+            "nodes": 8404,
+            "A1_node_failures": 0,
+            "C1": "PASS",
+            "C1_within_file_dups": 0,
+            "C1_count_ok": true,
+            "C2": "PASS",
+            "C3_closure": "PASS",
+            "closure_violations": 0,
+            "C3_reachability": "FAIL",
+            "unreached": 8403,
+            "C4": "FAIL",
+            "link_fails": 37818,
+            "link_fail_kinds": {
+              "wrong_target": 37818
+            },
+            "components": 1,
+            "first_witness": "{\"test\": \"C3\", \"class_id\": 1357, \"error\": \"orbit reachability: nodes not reached from node 0 by BFS\", \"unreached_count\": 8403, \"unreached_ids\": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]}"
+          },
+          "assertion": "PASS"
+        }
+      ],
+      "note": "array-level faults (2,3,4) are run by `p5array` after the global cache exists",
+      "all_assertions_pass": true
+    },
+    "array_level": {
+      "faults": [
+        {
+          "id": "A0",
+          "fault": "untouched arrays (control)",
+          "level": "array",
+          "expected": "A2 PASS, A3 PASS",
+          "result": {
+            "A2": "PASS",
+            "A2_diff": 0,
+            "A3": "PASS",
+            "A3_dups": 0,
+            "A3_pairs": []
+          },
+          "detail": "no edit",
+          "caught_by": [],
+          "assertion": "PASS"
+        },
+        {
+          "id": "F2",
+          "fault": "duplicate one node under a new id",
+          "level": "array",
+          "expected": "A3 FAIL",
+          "result": {
+            "A2": "FAIL",
+            "A2_diff": 15120,
+            "A3": "FAIL",
+            "A3_dups": 1,
+            "A3_pairs": [
+              [
+                [
+                  600,
+                  3
+                ],
+                [
+                  600,
+                  16
+                ]
+              ]
+            ]
+          },
+          "detail": "class 600: node 3 duplicated",
+          "caught_by": [
+            "A2",
+            "A3"
+          ],
+          "assertion": "PASS"
+        },
+        {
+          "id": "F3",
+          "fault": "disconnected replacement with equal |Aut|",
+          "level": "array",
+          "expected": "A2 PASS and A3 PASS (shows A1 is needed)",
+          "result": {
+            "A2": "PASS",
+            "A2_diff": 0,
+            "A3": "PASS",
+            "A3_dups": 0,
+            "A3_pairs": []
+          },
+          "detail": "class 1357 node 1 (|Aut|=1) -> disconnected graph key (|Aut|=1)",
+          "caught_by": [],
+          "assertion": "PASS"
+        },
+        {
+          "id": "F4",
+          "fault": "cross-file duplicate key with same |Aut|",
+          "level": "array",
+          "expected": "A3 FAIL (A2 unchanged)",
+          "result": {
+            "A2": "PASS",
+            "A2_diff": 0,
+            "A3": "FAIL",
+            "A3_dups": 1,
+            "A3_pairs": [
+              [
+                [
+                  596,
+                  0
+                ],
+                [
+                  700,
+                  5
+                ]
+              ]
+            ]
+          },
+          "detail": "class 700 node 5 (|Aut|=120) key := key of class 596 node 0",
+          "caught_by": [
+            "A3"
+          ],
+          "assertion": "PASS"
+        }
+      ],
+      "all_assertions_pass": true
+    }
+  },
+  "benchmark": {
+    "plain": {
+      "3602": {
+        "nodes": 27356,
+        "seconds": 11.06,
+        "canonical_calls": 328273,
+        "us_per_node": 404.4,
+        "us_per_call": 33.7,
+        "verdict": "PASS"
+      },
+      "600": {
+        "nodes": 16,
+        "seconds": 0.01,
+        "canonical_calls": 155,
+        "us_per_node": 480.5,
+        "us_per_call": 49.6,
+        "verdict": "PASS"
+      },
+      "projection": {
+        "total_nodes": 11716571,
+        "est_canonical_calls": 140599280,
+        "projected_cpu_hours": 1.32,
+        "projected_wall_hours_2_workers": 0.66,
+        "aut_skip": false
+      }
+    }
+  },
+  "A_and_C": {
+    "A1": {
+      "nodes_checked": 11716571,
+      "nodes_failing": 0,
+      "witnesses": [],
+      "table_reps_checked": 3132,
+      "table_reps_failing": [],
+      "result": "PASS"
+    },
+    "A2": {
+      "sum_n_fact_over_aut": 34496488594816,
+      "c10": 34496488594816,
+      "difference": 0,
+      "nodes_with_aut_1": 7840396,
+      "result": "PASS"
+    },
+    "A3": {
+      "keys": 11716571,
+      "duplicates": 0,
+      "duplicate_pairs": [],
+      "total_nodes": 11716571,
+      "expected_total": 11716571,
+      "table_sum": 11716571,
+      "total_matches": true,
+      "result": "PASS"
+    },
+    "C": {
+      "classes": 3132,
+      "pass_": 3132,
+      "fail": [],
+      "C1_fail": [],
+      "C2_fail": [],
+      "C2_literal_equal": 3132,
+      "C3_fail": [],
+      "C4_fail": [],
+      "link_format_issues": 0,
+      "links_total": 54479434,
+      "link_label_only": 12723594,
+      "link_directions": {
+        "forward": 543428,
+        "reverse": 8253655,
+        "both": 45682351
+      },
+      "closure_violations": 0,
+      "unreached": 0,
+      "link_fails": 0,
+      "lc_canonical_calls": 114962090,
+      "aut_skip_used": false,
+      "cpu_seconds": 5073.0
+    },
+    "seconds": 38.9
+  },
+  "B": {
+    "B1": {
+      "samples": 200000,
+      "seed": 201,
+      "passed": 200000,
+      "failed": 0,
+      "witnesses": [],
+      "result": "PASS"
+    },
+    "B2": {
+      "samples": 100000,
+      "seed": 202,
+      "walk_length": "uniform 1..50",
+      "passed": 100000,
+      "failed": 0,
+      "witnesses": [],
+      "result": "PASS"
+    },
+    "B3": {
+      "samples": 20000,
+      "seed": 203,
+      "p": "uniform(0.05, 0.95), rejection-sampled to connected",
+      "not_found": 0,
+      "not_found_witnesses": [],
+      "replay_passed": 20000,
+      "replay_failed": 0,
+      "replay_witnesses": [],
+      "distinct_classes_hit": 2482,
+      "path_length_mean": 4.62,
+      "path_length_max": 10,
+      "result": "PASS"
+    },
+    "files_loaded": 3086,
+    "seconds": 215.0
+  }
+}

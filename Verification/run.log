@@ -1,0 +1,122 @@
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 0.309s
+
+OK
+03:00:35 P2 PASS 8.4s
+03:00:35 P3 PASS 0.0s
+03:00:51 P1 PASS 15.5s
+03:01:43 P4 PASS 52.7s
+03:01:44 baseline 587 PASS 2 nodes, |Aut|=1 nodes: 0
+03:01:44 baseline 600 PASS 16 nodes, |Aut|=1 nodes: 0
+03:01:45 baseline 700 PASS 66 nodes, |Aut|=1 nodes: 0
+03:01:45 baseline 635 PASS 328 nodes, |Aut|=1 nodes: 0
+03:01:45 baseline 692 PASS 1246 nodes, |Aut|=1 nodes: 156
+03:01:49 baseline 1357 PASS 8404 nodes, |Aut|=1 nodes: 2448
+03:01:49 F1 delete node 5 and its links 600 caught by ['C1', 'C3_closure'] -> PASS
+03:01:50 F2 duplicate node 3 under a new id 600 caught by ['C1', 'C3_reachability', 'C4'] -> PASS
+03:01:54 F3 replace |Aut|=1 node 1 by disconnected |Aut|=1 graph 1357 caught by ['A1', 'C3_closure', 'C3_reachability', 'C4'] -> PASS
+03:01:55 F5 flip edge (9,5) in node 7 700 caught by ['C3_closure', 'C3_reachability', 'C4'] -> PASS
+03:01:55 F6a link 0: vertex group [[7]] -> [[0]] 600 caught by ['C4'] -> PASS
+03:01:55 F6b link 0: target 1 -> 2 600 caught by ['C4'] -> PASS
+03:01:55 F7 randomly relabel every stored node (negative control) 600 caught by [] -> PASS
+03:01:56 F7 randomly relabel every stored node (negative control) 692 caught by [] -> PASS
+03:01:56 F8 LC routine replaced by identity 587 caught by ['C3_reachability', 'C4'] -> PASS
+03:01:56 F8 LC routine replaced by identity 600 caught by ['C3_reachability', 'C4'] -> PASS
+03:01:56 F8 LC routine replaced by identity 700 caught by ['C3_reachability', 'C4'] -> PASS
+03:01:56 F8 LC routine replaced by identity 635 caught by ['C3_reachability', 'C4'] -> PASS
+03:01:57 F8 LC routine replaced by identity 692 caught by ['C3_reachability', 'C4'] -> PASS
+03:02:00 F8 LC routine replaced by identity 1357 caught by ['C3_reachability', 'C4'] -> PASS
+03:02:00 P5 file-level: PASS
+03:02:12 3602 {'nodes': 27356, 'seconds': 11.06, 'canonical_calls': 328273, 'us_per_node': 404.4, 'us_per_call': 33.7, 'verdict': 'PASS'}
+03:02:12 600 {'nodes': 16, 'seconds': 0.01, 'canonical_calls': 155, 'us_per_node': 480.5, 'us_per_call': 49.6, 'verdict': 'PASS'}
+03:02:12 projection {'total_nodes': 11716571, 'est_canonical_calls': 140599280, 'projected_cpu_hours': 1.32, 'projected_wall_hours_2_workers': 0.66, 'aut_skip': False}
+03:02:14 0 classes done, 3132 to do, workers=2
+03:07:04 50/3132 classes, last 3387 (26180 nodes, 12.865s), fails so far 0, elapsed 290s
+03:11:38 100/3132 classes, last 2498 (25040 nodes, 10.404s), fails so far 0, elapsed 565s
+03:14:38 150/3132 classes, last 3336 (13608 nodes, 5.887s), fails so far 0, elapsed 745s
+03:16:59 200/3132 classes, last 2909 (13236 nodes, 5.69s), fails so far 0, elapsed 885s
+03:19:19 250/3132 classes, last 3293 (12886 nodes, 5.347s), fails so far 0, elapsed 1025s
+03:21:32 300/3132 classes, last 1944 (12354 nodes, 5.061s), fails so far 0, elapsed 1159s
+03:23:20 350/3132 classes, last 2860 (9096 nodes, 4.161s), fails so far 0, elapsed 1266s
+03:25:00 400/3132 classes, last 2433 (8852 nodes, 3.978s), fails so far 0, elapsed 1367s
+03:26:39 450/3132 classes, last 2423 (8716 nodes, 3.774s), fails so far 0, elapsed 1465s
+03:28:12 500/3132 classes, last 1904 (8404 nodes, 3.563s), fails so far 0, elapsed 1558s
+03:29:36 550/3132 classes, last 3635 (7072 nodes, 3.006s), fails so far 0, elapsed 1643s
+03:30:47 600/3132 classes, last 2881 (6618 nodes, 2.763s), fails so far 0, elapsed 1714s
+03:31:52 650/3132 classes, last 3419 (4832 nodes, 2.149s), fails so far 0, elapsed 1778s
+03:32:44 700/3132 classes, last 2811 (4594 nodes, 2.055s), fails so far 0, elapsed 1830s
+03:33:34 750/3132 classes, last 2786 (4506 nodes, 1.908s), fails so far 0, elapsed 1880s
+03:34:23 800/3132 classes, last 2185 (4372 nodes, 2.034s), fails so far 0, elapsed 1929s
+03:35:09 850/3132 classes, last 1372 (4164 nodes, 1.729s), fails so far 0, elapsed 1975s
+03:35:53 900/3132 classes, last 2903 (3918 nodes, 1.648s), fails so far 0, elapsed 2019s
+03:36:30 950/3132 classes, last 2631 (3156 nodes, 1.356s), fails so far 0, elapsed 2056s
+03:37:05 1000/3132 classes, last 2295 (3088 nodes, 1.367s), fails so far 0, elapsed 2092s
+03:37:40 1050/3132 classes, last 1763 (3004 nodes, 1.34s), fails so far 0, elapsed 2126s
+03:38:12 1100/3132 classes, last 1344 (2932 nodes, 1.255s), fails so far 0, elapsed 2159s
+03:38:43 1150/3132 classes, last 1862 (2808 nodes, 1.127s), fails so far 0, elapsed 2190s
+03:39:13 1200/3132 classes, last 2271 (2684 nodes, 1.13s), fails so far 0, elapsed 2219s
+03:39:41 1250/3132 classes, last 3222 (2408 nodes, 1.046s), fails so far 0, elapsed 2248s
+03:40:06 1300/3132 classes, last 2656 (2240 nodes, 1.054s), fails so far 0, elapsed 2273s
+03:40:29 1350/3132 classes, last 2546 (1971 nodes, 0.808s), fails so far 0, elapsed 2296s
+03:40:48 1400/3132 classes, last 3407 (1606 nodes, 0.622s), fails so far 0, elapsed 2314s
+03:41:06 1450/3132 classes, last 2068 (1536 nodes, 0.619s), fails so far 0, elapsed 2332s
+03:41:22 1500/3132 classes, last 2234 (1488 nodes, 0.65s), fails so far 0, elapsed 2348s
+03:41:38 1550/3132 classes, last 2979 (1398 nodes, 0.595s), fails so far 0, elapsed 2364s
+03:41:53 1600/3132 classes, last 2643 (1246 nodes, 0.533s), fails so far 0, elapsed 2379s
+03:42:06 1650/3132 classes, last 1131 (1056 nodes, 0.439s), fails so far 0, elapsed 2392s
+03:42:18 1700/3132 classes, last 1503 (1052 nodes, 0.523s), fails so far 0, elapsed 2405s
+03:42:30 1750/3132 classes, last 1245 (1008 nodes, 0.456s), fails so far 0, elapsed 2417s
+03:42:41 1800/3132 classes, last 863 (968 nodes, 0.442s), fails so far 0, elapsed 2428s
+03:42:52 1850/3132 classes, last 3415 (930 nodes, 0.439s), fails so far 0, elapsed 2439s
+03:43:03 1900/3132 classes, last 1820 (880 nodes, 0.363s), fails so far 0, elapsed 2449s
+03:43:13 1950/3132 classes, last 2009 (820 nodes, 0.378s), fails so far 0, elapsed 2459s
+03:43:22 2000/3132 classes, last 2278 (740 nodes, 0.306s), fails so far 0, elapsed 2468s
+03:43:31 2050/3132 classes, last 1559 (624 nodes, 0.261s), fails so far 0, elapsed 2477s
+03:43:38 2100/3132 classes, last 2163 (568 nodes, 0.257s), fails so far 0, elapsed 2484s
+03:43:44 2150/3132 classes, last 2610 (542 nodes, 0.297s), fails so far 0, elapsed 2490s
+03:43:50 2200/3132 classes, last 2048 (494 nodes, 0.228s), fails so far 0, elapsed 2497s
+03:43:56 2250/3132 classes, last 896 (464 nodes, 0.195s), fails so far 0, elapsed 2503s
+03:44:01 2300/3132 classes, last 994 (372 nodes, 0.166s), fails so far 0, elapsed 2508s
+03:44:06 2350/3132 classes, last 816 (352 nodes, 0.167s), fails so far 0, elapsed 2512s
+03:44:10 2400/3132 classes, last 2137 (340 nodes, 0.164s), fails so far 0, elapsed 2517s
+03:44:15 2450/3132 classes, last 1246 (312 nodes, 0.184s), fails so far 0, elapsed 2521s
+03:44:19 2500/3132 classes, last 2092 (267 nodes, 0.151s), fails so far 0, elapsed 2525s
+03:44:22 2550/3132 classes, last 1514 (220 nodes, 0.107s), fails so far 0, elapsed 2528s
+03:44:25 2600/3132 classes, last 1474 (198 nodes, 0.099s), fails so far 0, elapsed 2531s
+03:44:27 2650/3132 classes, last 1070 (186 nodes, 0.091s), fails so far 0, elapsed 2534s
+03:44:30 2700/3132 classes, last 2049 (170 nodes, 0.114s), fails so far 0, elapsed 2536s
+03:44:32 2750/3132 classes, last 1052 (132 nodes, 0.067s), fails so far 0, elapsed 2538s
+03:44:34 2800/3132 classes, last 789 (120 nodes, 0.066s), fails so far 0, elapsed 2540s
+03:44:36 2850/3132 classes, last 1231 (107 nodes, 0.059s), fails so far 0, elapsed 2543s
+03:44:38 2900/3132 classes, last 3690 (76 nodes, 0.046s), fails so far 0, elapsed 2544s
+03:44:39 2950/3132 classes, last 2571 (68 nodes, 0.058s), fails so far 0, elapsed 2546s
+03:44:41 3000/3132 classes, last 603 (44 nodes, 0.033s), fails so far 0, elapsed 2547s
+03:44:41 3050/3132 classes, last 733 (28 nodes, 0.026s), fails so far 0, elapsed 2548s
+03:44:42 3100/3132 classes, last 598 (16 nodes, 0.013s), fails so far 0, elapsed 2549s
+03:44:42 3132/3132 classes, last 593 (4 nodes, 0.011s), fails so far 0, elapsed 2549s
+03:44:42 run complete
+03:45:23 {"A1": "PASS", "A2": "PASS", "A3": "PASS", "C": {"classes": 3132, "pass_": 3132, "fail": [], "C1_fail": [], "C2_fail": [], "C2_literal_equal": 3132, "C3_fail": [], "C4_fail": [], "link_format_issues": 0, "links_total": 54479434, "link_label_only": 12723594, "link_directions": {"forward": 543428, "reverse": 8253655, "both": 45682351}, "closure_violations": 0, "unreached": 0, "link_fails": 0, "lc_canonical_calls": 114962090, "aut_skip_used": false, "cpu_seconds": 5073.0}, "seconds": 38.9}
+03:45:29 A0 untouched arrays (control) {'A2': 'PASS', 'A2_diff': 0, 'A3': 'PASS', 'A3_dups': 0, 'A3_pairs': []} -> PASS
+03:45:32 F2 duplicate one node under a new id {'A2': 'FAIL', 'A2_diff': 15120, 'A3': 'FAIL', 'A3_dups': 1, 'A3_pairs': [((600, 3), (600, 16))]} -> PASS
+03:45:34 F3 disconnected replacement with equal |Aut| {'A2': 'PASS', 'A2_diff': 0, 'A3': 'PASS', 'A3_dups': 0, 'A3_pairs': []} -> PASS
+03:45:37 F4 cross-file duplicate key with same |Aut| {'A2': 'PASS', 'A2_diff': 0, 'A3': 'FAIL', 'A3_dups': 1, 'A3_pairs': [((596, 0), (700, 5))]} -> PASS
+03:45:59 B3: 20000 found, 0 NOT FOUND
+03:47:26 B: 200/3086 files, elapsed 87s
+03:48:05 B: 400/3086 files, elapsed 126s
+03:48:33 B: 600/3086 files, elapsed 154s
+03:48:49 B: 800/3086 files, elapsed 170s
+03:49:01 B: 1000/3086 files, elapsed 182s
+03:49:09 B: 1200/3086 files, elapsed 190s
+03:49:16 B: 1400/3086 files, elapsed 197s
+03:49:21 B: 1600/3086 files, elapsed 201s
+03:49:24 B: 1800/3086 files, elapsed 205s
+03:49:27 B: 2000/3086 files, elapsed 208s
+03:49:29 B: 2200/3086 files, elapsed 210s
+03:49:30 B: 2400/3086 files, elapsed 211s
+03:49:32 B: 2600/3086 files, elapsed 213s
+03:49:33 B: 2800/3086 files, elapsed 213s
+03:49:34 B: 3000/3086 files, elapsed 215s
+03:49:34 B: 3086/3086 files, elapsed 215s
+03:49:34 {'B1': 'PASS', 'B2': 'PASS', 'B3': 'PASS'}
+EXIT 0
